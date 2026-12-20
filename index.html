@@ -1138,13 +1138,16 @@ const SIM = /[?&]sim=1/.test(location.search) || !('geolocation' in navigator);
 const KEY = 'sascaddie_' + C.id + '_' + new Date().toISOString().slice(0, 10);
 const ST = JSON.parse(localStorage.getItem(KEY) || 'null') || { app: 'sas-caddie', v: 1, id: 'c' + new Date().toISOString().replace(/\D/g, '').slice(0, 12), course_id: C.id, course_name: C.name,
   date: new Date().toISOString().slice(0, 10), tee: 'white', greens: {}, pins: {}, shots: [], scores: {}, putts: {}, putt1: {}, slopes: {}, weather: null, track: [], hole: 0 };
-ST.tees = ST.tees || {}; ST.reg = ST.reg || {}; if (ST.voice == null) ST.voice = true;
+ST.tees = ST.tees || {}; ST.reg = ST.reg || {}; ST.gpick = ST.gpick || {}; if (ST.voice == null) ST.voice = true;
 let pos = null, acc = null, ball = null, lie = 'tee', res = null, T = null;
 const save = () => localStorage.setItem(KEY, JSON.stringify(ST));
 const hk = (h) => (h.course || '') + '|' + h.num;
 const H0 = () => C.holes[ST.hole];
 const gk = () => ST.greens[hk(H0())] || H0().greens[0].key;
-function HH() { const h = H0(), pin = ST.pins[hk(h)], te = ST.tees[hk(h)]; const o = Object.assign({}, h, { _boundary: C.boundary && C.boundary.length > 2 ? C.boundary : null }); if (te) o.tee = [te.lat, te.lon]; return E.prepHole(o, gk(), pin ? [pin.lat, pin.lon] : null, DEM); }
+function HH() { const h = H0(), pin = ST.pins[hk(h)], te = ST.tees[hk(h)]; const o = Object.assign({}, h, { _boundary: C.boundary && C.boundary.length > 2 ? C.boundary : null }); if (te) o.tee = [te.lat, te.lon];
+  const gp = (ST.gpick || {})[hk(h)], P = gp != null && C.green_pool ? C.green_pool[gp] : null;
+  if (P) o.greens = [{ key: 'A', poly: P.poly, pin: P.c, line: [o.tee, P.c], length: E.enu(o.tee[0], o.tee[1], P.c[0], P.c[1]).reduce((a, v) => Math.hypot(a, v), 0) }];
+  return E.prepHole(o, P ? 'A' : gk(), pin ? [pin.lat, pin.lon] : null, DEM); }
 const bag = E.bagOf(PROF.has ? PROF : null);
 const toast = (t) => { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2600); };
 const m = (v) => (v == null || !isFinite(v) ? '-' : Math.round(v));
@@ -1348,11 +1351,38 @@ $('#bTee').onclick = () => {
       ST.reg[k] = { num: h.num, course: h.course || '', par: h.par, okey: h.okey || null, tee: [+F.lat.toFixed(7), +F.lon.toFixed(7)], tee_color: col, tee_sd: +F.sd.toFixed(2), tees: list };
       ball = null; pos = q.sd < 9 ? [q.lat, q.lon] : pos; lie = 'tee'; save(); close(); clearBubs(); update();
       toast(`티 위치 저장 · ±${F.sd.toFixed(1)}m${F.n > 1 ? ' (' + F.n + '번 평균)' : ''}`);
+      if (C.green_pool && (h.route_est || h.green_only)) { setTimeout(() => pickGreen(h, F), 500); return; }
       setTimeout(() => $('#bGo').click(), 400);
     };
   });
 };
 $('#bHole').onclick = () => $('#bPin').click();
+// 홀 순서를 추정한 코스: 티에서 '이 홀 그린'을 고르기(스코어카드 거리와 맞는 그린부터)
+function pickGreen(h, tee) {
+  const k = hk(h), card = h.card || h.length || 300, used = new Set(Object.entries(ST.gpick).filter(([kk]) => kk !== k).map(([, v]) => v));
+  const cur = ST.gpick[k] != null ? ST.gpick[k] : (() => { const c0 = h.greens[0].pin; let bi = 0, bd = 1e9; C.green_pool.forEach((P, i) => { const d = Math.hypot(...E.enu(P.c[0], P.c[1], c0[0], c0[1])); if (d < bd) { bd = d; bi = i; } }); return bi; })();
+  const cand = C.green_pool.map((P, i) => { const d = Math.hypot(...E.enu(P.c[0], P.c[1], tee.lat, tee.lon)); return { i, d, s: Math.abs(d - card) / (25 + 0.1 * card) + (used.has(i) ? 1.5 : 0) + (i === cur ? -0.3 : 0) }; })
+    .filter((x) => x.d > 60 && x.d < Math.max(card * 1.5, card + 120)).sort((a, b) => a.s - b.s).slice(0, 4);
+  if (!cand.length) { $('#bGo').click(); return; }
+  sheet(`<h3>이 홀 그린이 맞나요? <small class="note">${h.num}번 · 스코어카드 ${Math.round(card)}m</small></h3>
+   <p class="note">지도에서 홀 순서를 거리로 추정해 둔 코스입니다. 티에서 보이는 그린을 골라 주세요(지도에 번호로 표시). 한 번 고르면 다음 라운드부터 맞게 나옵니다.</p>
+   <div class="chips" id="gpk">${cand.map((x, n) => `<button data-i="${x.i}" class="${x.i === cur ? 'on' : ''}">${'①②③④'[n]} ${Math.round(x.d)}m${x.i === cur ? ' · 지금' : ''}${used.has(x.i) ? ' · 다른 홀' : ''}</button>`).join('')}</div>
+   <canvas id="gpc" style="width:100%;height:240px;border-radius:14px"></canvas>
+   <button class="p big" id="gpOk" style="margin-top:8px">이 그린으로</button>`, () => {
+    let sel = cand.find((x) => x.i === cur) ? cur : cand[0].i;
+    const cv = $('#gpc'), w = cv.clientWidth, hh = 240; cv.width = w * devicePixelRatio; cv.height = hh * devicePixelRatio; const ctx = cv.getContext('2d'); ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    const pts = cand.map((x) => E.enu(C.green_pool[x.i].c[0], C.green_pool[x.i].c[1], tee.lat, tee.lon)).concat([[0, 0]]);
+    const R = Math.max(...pts.map((p) => Math.hypot(p[0], p[1]))) * 1.15 || 100, sc = Math.min(w, hh) / 2 / R, cx = w / 2, cy = hh / 2;
+    const draw = () => { ctx.fillStyle = '#0a1630'; ctx.fillRect(0, 0, w, hh);
+      cand.forEach((x, n) => { const P = C.green_pool[x.i]; ctx.beginPath(); P.poly.forEach((q, j) => { const e = E.enu(q[0], q[1], tee.lat, tee.lon); const X = cx + e[0] * sc, Y = cy - e[1] * sc; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath();
+        ctx.fillStyle = x.i === sel ? '#4be3b0' : '#3c7a5a'; ctx.fill(); const e = E.enu(P.c[0], P.c[1], tee.lat, tee.lon); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px system-ui'; ctx.fillText('①②③④'[n], cx + e[0] * sc + 8, cy - e[1] * sc - 6);
+        if (x.i === sel) { ctx.strokeStyle = '#38e1ff'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + e[0] * sc, cy - e[1] * sc); ctx.stroke(); ctx.setLineDash([]); } });
+      ctx.fillStyle = '#7cc4ff'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#9fb3d9'; ctx.font = '12px system-ui'; ctx.fillText('나(티)', cx + 9, cy + 4); };
+    draw();
+    document.querySelectorAll('#gpk button').forEach((b) => b.onclick = () => { document.querySelectorAll('#gpk button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); sel = +b.dataset.i; draw(); });
+    $('#gpOk').onclick = () => { ST.gpick[k] = sel; const P = C.green_pool[sel]; ST.reg[k] = Object.assign(ST.reg[k] || {}, { center: P.c, green_poly: P.poly }); save(); close(); clearBubs(); update(); setTimeout(() => $('#bGo').click(), 300); };
+  });
+}
 $('#bGo').onclick = async () => {
   const go = $('#bGo'); if (go.classList.contains('busy')) return;
   if (!SIM && pos && TR) {
