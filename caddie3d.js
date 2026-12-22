@@ -13,6 +13,10 @@ function texCanvas(H, x0, x1, y0, y1, o) {
   const T = { toS: (x, y) => [(x - x0) * sc, (y1 - y) * sc * k], toW: (sx, sy) => [sx / sc + x0, y1 - sy / (sc * k)], sc: sc, w: W, h: c.height };
   const ctx = c.getContext('2d');
   CD.drawHole(ctx, H, T, { rings: false, reliefCell: 8, reliefLines: 26, reliefAlpha: 0.6, legend: false, photo: o.photo });
+  if (o.trace && o.trace.length && CD.trace) {          // 라운드 기록: 공 위치·이동 선을 바닥 그림에도(가로세로 비율 k 보정)
+    ctx.save(); ctx.scale(1, k); const T2 = Object.assign({}, T, { toS: (x, y) => [(x - x0) * sc, (y1 - y) * sc] });
+    CD.trace(ctx, T2, o.trace, { r: Math.max(12, 2.2 * sc), font: Math.max(13, 2.4 * sc), dist: false }); ctx.restore();
+  }
   return c;
 }
 
@@ -20,6 +24,7 @@ export function render(canvas, H, o) {
   cancelAnimationFrame(ST.raf);
   const box = canvas.parentNode, w = box.clientWidth || 900, h = o.h || Math.max(420, Math.min(window.innerHeight - 260, 640));
   if (!ST.renderer || ST.renderer.domElement !== canvas) {
+    if (ST.renderer) { try { ST.renderer.dispose(); ST.renderer.forceContextLoss(); } catch (e) { /* 예전 캔버스 정리 실패는 무시 */ } }
     ST.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     ST.renderer.setPixelRatio(Math.min(o.pr || 2, window.devicePixelRatio || 1));
   }
@@ -28,7 +33,8 @@ export function render(canvas, H, o) {
   scene.background = new THREE.Color(0x9cc9ef); scene.fog = new THREE.Fog(0x9cc9ef, 600, 1600);
   const ex = o.ex || 2;
   // 홀 범위
-  const P = [H.tee, [0, 0]].concat(H.line).concat(H.green);
+  const TR = (o.trace || []).filter((q) => q && q.p && isFinite(q.p[0]) && isFinite(q.p[1]));
+  const P = [H.tee, [0, 0]].concat(H.line).concat(H.green).concat(TR.map((q) => q.p));
   let x0 = Math.min(...P.map((p) => p[0])) - 70, x1 = Math.max(...P.map((p) => p[0])) + 70, y0 = Math.min(...P.map((p) => p[1])) - 70, y1 = Math.max(...P.map((p) => p[1])) + 70;
   const step = 3, nx = Math.min(260, Math.ceil((x1 - x0) / step)), ny = Math.min(260, Math.ceil((y1 - y0) / step));
   const z0 = H.zAt(H.tee[0], H.tee[1]);
@@ -54,7 +60,7 @@ export function render(canvas, H, o) {
   // 티 표시
   const tee = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 0.6), new THREE.MeshStandardMaterial({ color: 0xffffff })); tee.position.copy(zp(H.tee[0], H.tee[1], 0.3)); world.add(tee);
   // 공
-  const from = o.ball || H.tee;
+  const from = o.ball || (TR.length ? TR[0].p : H.tee);
   ST.ballMesh = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x333333 }));
   ST.ballMesh.position.copy(zp(from[0], from[1], 1.1)); world.add(ST.ballMesh);
   // 추천 샷 궤적: 엔진 물리로 다시 계산(path)
@@ -71,6 +77,34 @@ export function render(canvas, H, o) {
     const land = pts[pts.length - 1];
     const ring = new THREE.Mesh(new THREE.RingGeometry(b.sd.long * 0.9, b.sd.long, 48), new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
     ring.position.set(land.x, land.y, land.z + 0.3); ring.scale.set(1, b.sd.lat / b.sd.long, 1); ring.rotation.z = Math.atan2(uy, ux); world.add(ring);
+  }
+  // 라운드 기록(o.trace): 샷마다 포물선(퍼트는 땅에 붙은 선), 자리마다 번호 표지 — '샷 순서대로 보기'는 이 길을 따라 공이 움직임
+  if (TR.length) {
+    const all = [];
+    const tag = (txt, bg) => { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d');
+      x.font = '700 44px system-ui, sans-serif'; const w = Math.min(246, x.measureText(txt).width + 36);
+      x.fillStyle = bg; x.beginPath(); x.roundRect ? x.roundRect((256 - w) / 2, 14, w, 68, 22) : x.rect((256 - w) / 2, 14, w, 68); x.fill();
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 128, 50, 236);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true, sizeAttenuation: false })); sp.scale.set(0.19, 0.071, 1); sp.renderOrder = 5; return sp; };      // 화면에서 늘 같은 크기
+    TR.forEach((q, i) => {
+      const out = q.kind === 'out', putt = q.kind === 'putt';
+      const m = new THREE.Mesh(new THREE.SphereGeometry(out ? 1.5 : 1.3, 16, 12), new THREE.MeshStandardMaterial({ color: out ? 0xff3b5c : putt ? 0xeafff2 : i === 0 ? 0xffffff : 0xffe46b, emissive: 0x222222 }));
+      m.position.copy(zp(q.p[0], q.p[1], 1.3)); world.add(m);
+      const nx = TR[i + 1]; let d = 0;
+      if (nx) {
+        d = Math.hypot(nx.p[0] - q.p[0], nx.p[1] - q.p[1]);
+        const n = putt || d < 12 ? 10 : 28, top = putt || d < 12 ? 0 : Math.max(4, Math.min(34, d * 0.16)) * Math.max(1, ex * 0.6), pts = [];
+        for (let j = 0; j <= n; j++) { const t = j / n, x = q.p[0] + (nx.p[0] - q.p[0]) * t, y = q.p[1] + (nx.p[1] - q.p[1]) * t;
+          const a = zp(q.p[0], q.p[1]).z, b = zp(nx.p[0], nx.p[1]).z;
+          pts.push(top ? new THREE.Vector3(x, y, a + (b - a) * t + top * 4 * t * (1 - t) + 1.2) : zp(x, y, 0.9)); }
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 2, putt ? 0.28 : 0.45, 6, false), new THREE.MeshBasicMaterial({ color: q.pen > 0 ? 0xff6b7f : putt ? 0xeafff2 : 0xffe46b }));
+        world.add(tube); pts.forEach((v) => all.push(v));
+      }
+      if (!putt || out) { const sp = tag(out ? '⚑ 홀 마침' : `${q.n != null ? q.n : i + 1}${q.club ? ' ' + q.club : ''}${d >= 3 ? ' ' + Math.round(d) + 'm' : ''}`, out ? 'rgba(255,59,92,.92)' : 'rgba(6,18,43,.86)');
+        sp.position.copy(zp(q.p[0], q.p[1], out ? 13 : 9)); world.add(sp); }
+    });
+    if (all.length > 1) ST.flyPath = all;
   }
   // 카메라: 티(또는 공) 뒤 위에서 핀 쪽으로
   const cam = ST.camera = new THREE.PerspectiveCamera(50, w / h, 1, 5000);
