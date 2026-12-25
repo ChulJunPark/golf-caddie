@@ -18,7 +18,7 @@ button.p{background:linear-gradient(135deg,#3aa0ff,#1b5cff);border:0;color:#fff;
 button.on{background:linear-gradient(135deg,rgba(77,163,255,.45),rgba(27,92,255,.45));border-color:var(--acc2)}
 .glass{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);box-shadow:0 10px 30px rgba(0,8,30,.45),inset 0 1px 0 rgba(255,255,255,.12)}
 .mapw{position:fixed;inset:0;z-index:0}
-#map{touch-action:none}
+#map{touch-action:none}#flow{position:absolute;left:0;top:0;pointer-events:none}
 #bTgt.on{background:rgba(56,225,255,.55)!important}
 .tab.tg td small{color:#9fb3d9;margin-left:2px;font-size:10px}
 .tab.tg tr.on td{background:rgba(56,225,255,.18)}
@@ -78,6 +78,16 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .sheet::before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 10px}
 .sheet.on{transform:none}.sheet h3{margin:2px 0 10px;letter-spacing:-.3px}.dim{position:fixed;inset:0;background:rgba(0,6,24,.45);z-index:19;display:none}.dim.on{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chips button{padding:8px 12px;border-radius:999px;font-size:13px}
+.plist{display:grid;gap:8px;margin:8px 0}
+.plan{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:16px;font-weight:400;white-space:normal}
+.plan .rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-weight:800}.plan.on .rk{background:var(--acc2);color:#04122e}
+.plan .tt b{display:block;font-size:15px}.plan .tt small{display:block;font-size:12.5px;opacity:.9;margin-top:2px}
+.plan .ex{text-align:right}.plan .ex b{display:block;font-size:20px}.plan .ex small{font-size:10.5px;color:var(--mut)}
+.plan .st,.plan .wy{grid-column:2/-1;font-size:12px;line-height:1.45}.plan .st{color:var(--mut)}
+.pfx{padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:13.5px;line-height:1.5;margin:0 0 8px}.pfx small{display:block;color:var(--mut);font-size:12px}
+.phow{margin:6px 0 10px;padding-left:18px;font-size:13px;line-height:1.55}.phow li.w{color:#ffd166}
+.prow{display:flex;align-items:flex-start;gap:8px}.prow>small{flex:0 0 30px;color:var(--mut);padding-top:12px}.prow .chips{margin:4px 0}
+.chips button.auto:not(.on){border-color:var(--ok)}.sheet h4{margin:16px 0 4px}.sheet h4 small{color:var(--mut);font-weight:400;font-size:12px}
 .chips .tc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.5)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 .big{width:100%;padding:16px;font-size:16px;border-radius:18px}
@@ -121,14 +131,16 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
 </style>
 </head>
 <body>
-<div class="mapw"><canvas id="map"></canvas></div>
+<div class="mapw"><canvas id="map"></canvas><canvas id="flow"></canvas></div>
 <div class="bubs" id="bubs"></div>
 <div class="top glass"><button id="prev" aria-label="이전 홀">‹</button><div class="h"><b id="hName">-</b><div class="hs"><small id="hSub"></small><span class="gsel" id="gsel"></span></div></div><button id="next" aria-label="다음 홀">›</button></div>
 <div class="dist glass"><div><small>앞</small><b id="dF">-</b></div><div class="pin"><small id="dPl">핀까지</small><b id="dP">-</b></div><div><small>뒤</small><b id="dB">-</b></div></div>
 <div class="acc glass" id="acc">GPS -</div>
 <div class="rail">
  <button id="bVoice" class="glass" aria-label="음성"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+ <button id="bPlan" class="glass" aria-label="공략 방법"><b style="font:800 12px system-ui">공략</b></button>
  <button id="bSlope" class="glass" aria-label="그린 경사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18L21 8"/><path d="M3 18h18"/><circle cx="15" cy="11" r="1.6"/></svg></button>
+ <button id="bSV" class="glass" aria-label="경사 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c3-3 6 3 9 0s6-3 9 0"/><path d="M3 12c3-3 6 3 9 0s6-3 9 0"/><path d="M3 17c3-3 6 3 9 0s6-3 9 0"/></svg></button>
  <button id="bTgt" class="glass" aria-label="목표 지점"><b style="font:800 15px system-ui">🎯</b></button>
  <button id="b3d" class="glass" aria-label="3D 보기"><b style="font:800 13px system-ui">3D</b></button>
  <button id="bMenu" class="glass" aria-label="점수·메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -410,7 +422,7 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
         const ox = -uy * off, oy = ux * off, t = segHits(bx + ox, by + oy, far[0] + ox, far[1] + oy, P), L = dp + 80;
         if (t.length >= 2 || (t.length === 1 && pip(bx + ox, by + oy, P))) {
           const a = pip(bx + ox, by + oy, P) ? 0 : t[0] * L, b = t[t.length - 1] * L;
-          if (!best || a < best.reach) best = { reach: a, carry: b, side: off === 0 ? 'center' : off < 0 ? 'left' : 'right' };
+          if (!best || a < best.reach) best = { reach: a, carry: b, side: off === 0 ? 'center' : off > 0 ? 'left' : 'right' };      // (-uy, ux)·off → off 가 +면 왼쪽
         }
       }
       if (best && best.reach < dp + 30) out.hazards.push({ kind, ...best });
@@ -423,8 +435,11 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
   // ---------------------------------------------------------------- 조건 → 클럽별 오늘 거리
   function conditions(wx, meta, extra) {
     wx = wx || {}; extra = extra || {};
+    const rain = extra.rain ?? ((wx.rain_now || 0) >= 0.2);      // 지금 비가 오는지(시간당 0.2mm 이상) — 화면에서 직접 켜고 끌 수 있다
+    let firm = extra.firmness || wx.firmness || (meta && meta.firmness) || 'normal';
+    if (rain && !extra.firmUser && (firm === 'normal' || firm === 'firm')) firm = 'soft';      // 땅 상태를 직접 고르지 않았으면 비 올 때는 무른 땅으로
     return { rho: airDensity(wx.temp, wx.rh, wx.pressure), temp: wx.temp ?? 15, wind: windVec(extra.windSpeed ?? wx.wind ?? 0, extra.windDir ?? wx.dir ?? 0),
-      windSpeed: extra.windSpeed ?? wx.wind ?? 0, windDir: extra.windDir ?? wx.dir ?? 0, firmness: extra.firmness || wx.firmness || (meta && meta.firmness) || 'normal' };
+      windSpeed: extra.windSpeed ?? wx.wind ?? 0, windDir: extra.windDir ?? wx.dir ?? 0, firmness: firm, rain: !!rain };
   }
   function bagOf(profile) {
     const bag = {}, f = profile && profile.gender === 'F' ? 0.8 : 1;
@@ -433,9 +448,12 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     return bag;
   }
   // 흩어짐(1표준편차): 거리 방향·좌우. 핸디캡 기반 대략치(아마추어 샷 데이터 공개 통계 근처) × 라이 배수.
-  function dispersion(hcp, carry, club, lieF) {
-    const h = Math.max(0, Math.min(40, hcp ?? 18)), w = /W|D|UT/.test(club) ? 1.15 : 1;
-    return { long: carry * (0.045 + 0.0022 * h) * (lieF || 1), lat: carry * (0.035 + 0.003 * h) * w * (lieF || 1), mishit: 0.02 + 0.004 * h };
+  // P(골퍼 특성, player()): 구질이 한쪽이면 그쪽으로 중심이 치우치고(shift) 그쪽 꼬리가 길다(wide/narrow). 긴 클럽일수록 크게(CURVE_F).
+  function dispersion(hcp, carry, club, lieF, P) {
+    const h = Math.max(0, Math.min(40, hcp ?? 18)), w = /W|D|UT/.test(club) ? 1.15 : 1, f = (lieF || 1) * (P ? P.sdF : 1);
+    const lat = carry * (0.035 + 0.003 * h) * w * f, cf = CURVE_F[club] ?? 0.6, cv = P && !P.twoWay ? P.curve : 0, ps = P && !P.twoWay ? P.push : 0;
+    return { long: carry * (0.045 + 0.0022 * h) * f, lat, mishit: Math.min(0.45, (0.03 + 0.005 * h) * (P ? P.mishitF : 1)),
+      shift: lat * (0.35 * cv * cf + 0.22 * ps), wideSide: cv, wide: 1 + 0.25 * cf * Math.abs(cv), narrow: 1 - 0.15 * cf * Math.abs(cv) };
   }
   // 조준 방향(단위벡터 ux,uy)으로 이 클럽을 쳤을 때(바람·높낮이 포함)
   function shotToday(club, bagItem, cond, ux, uy, dzLand, lie, slope, lefty) {
@@ -443,7 +461,7 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     const v = calibrate(club, bagItem.carry);
     const along = cond.wind[0] * ux + cond.wind[1] * uy, cross = cond.wind[0] * uy - cond.wind[1] * ux;   // cross: 오른쪽으로 부는 +
     const r = fly({ v, launch: c.launch + (sl ? sl.launchAdd : 0), spin: c.spin * (L.spin || 1), rho: cond.rho, along, cross, dz: dzLand || 0 });
-    r.carry *= (L.carry || 1) * (sl ? sl.carryF : 1);
+    r.carry *= (L.carry || 1) * (sl ? sl.carryF : 1) * (cond.rain ? (WET[club] ?? 0.97) : 1);
     if (sl && sl.aimLatPerM) r.lateral += sl.aimLatPerM * r.carry;
     r.along = along; r.cross = cross; r.v = v;
     return r;
@@ -475,12 +493,12 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
 
   // ---------------------------------------------------------------- 공략(몬테카를로)
   function evaluate(H, bx, by, opt) {
-    const { bag, cond, hcp, lie = 'fairway', slope, lefty, n = 140, seed = 7 } = opt;
+    const { bag, cond, hcp, lie = 'fairway', slope, lefty, n = 140, seed = 7 } = opt, P = opt.player || null;
     const info = holeInfo(H, bx, by), dp = info.toPin, ux = -bx / (dp || 1), uy = -by / (dp || 1);
     const L = LIE[lie] || LIE.fairway, fromLie = lie === 'tee' ? 'tee' : /bunker/.test(lie) ? 'sand' : lie === 'fairway' || lie === 'fringe' ? 'fairway' : 'rough';
     const startE = amateur(base(fromLie, dp), hcp);
     const z0 = H.zAt(bx, by), clubs = ORDER.filter((k) => bag[k]);
-    const X = { bag, cond, hcp, lie, slope, lefty, n, seed, L, startE, z0 };
+    const X = { bag, cond, hcp, lie, slope, lefty, n, seed, L, startE, z0, P };
     const cands = [];
     for (const k of clubs) {
       if (L.maxClub && ORDER.indexOf(k) < ORDER.indexOf(L.maxClub)) continue;
@@ -491,17 +509,19 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
       // 조준 기준점: ①핀 방향 이 클럽 거리 ②홀 선(도그레그를 따라가는 공략선) 위 이 클럽 거리 → 각각 좌우 ±6·12·20m
       const d = Math.min(est, dp), bases = [[bx + ux * d, by + uy * d]];
       const lp = pointOnLineAt(H.line, bx, by, d); if (lp && hyp(lp[0] - bases[0][0], lp[1] - bases[0][1]) > 8) bases.push(lp);
-      for (const [cx0, cy0] of bases) for (const off of [0, -6, 6, -12, 12, -20, 20]) {
+      for (const [cx0, cy0] of bases) for (const off of (est >= 150 ? [0, -6, 6, -12, 12, -20, 20, -28, 28] : [0, -6, 6, -12, 12, -20, 20])) {      // 긴 클럽은 좌우로 더 넓게 찾아본다
         const dd = hyp(cx0 - bx, cy0 - by) || 1, px = (cx0 - bx) / dd, py = (cy0 - by) / dd;
         let ax = cx0 - py * off, ay = cy0 + px * off;
         cands.push(Object.assign(simAim(H, bx, by, k, ax, ay, X), { off }));
       }
     }
     cands.sort((a, b) => a.exp - b.exp);
-    const best = cands[0];
+    // 기대 타수가 거의 같으면(0.03타 안) 벌타·벙커 위험이 낮은 쪽을 1순위로(보기부터 막는다)
+    const best = cands.filter((c) => c.exp <= cands[0].exp + 0.03).sort((a, b) => riskOf(a) - riskOf(b) || a.exp - b.exp)[0];
     // 서로 다른 클럽으로 3안(가장 좋음·안전·공격)
     const byClub = {};
     cands.forEach((c) => { if (!byClub[c.club] || c.exp < byClub[c.club].exp) byClub[c.club] = c; });
+    byClub[best.club] = best;
     const list = Object.values(byClub).sort((a, b) => a.exp - b.exp);
     const safe = list.slice().sort((a, b) => (a.p.water + a.p.ob + a.p.hazard + a.p.sand * 0.5) - (b.p.water + b.p.ob + b.p.hazard + b.p.sand * 0.5) || a.exp - b.exp)[0];
     const aggr = list.slice().sort((a, b) => b.carry - a.carry).find((c) => c.exp < best.exp + 0.25 && c.club !== best.club);
@@ -511,16 +531,17 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
 
   // 한 클럽·한 조준점으로 n번 쳐 보기 → 기대 타수·떨어지는 곳 확률
   function simAim(H, bx, by, k, ax, ay, X) {
-    const { bag, cond, hcp, lie, slope, lefty, n, seed, L, startE, z0 } = X, off = 0;
+    const { bag, cond, hcp, lie, slope, lefty, n, seed, L, startE, z0, P } = X, off = 0, dp0 = hyp(bx, by), leaves = [];
     const aimD = hyp(ax - bx, ay - by), vx = (ax - bx) / aimD, vy = (ay - by) / aimD;
     const r = shotToday(k, bag[k], cond, vx, vy, H.zAt(ax, ay) - z0, lie, slope, lefty);
-    const sd = dispersion(hcp, r.carry, k, L.disp);
+    const sd = dispersion(hcp, r.carry, k, L.disp, P);
     const R = rng(seed + ORDER.indexOf(k) * 101 + (off + 50) * 7);
     let sum = 0, cnt = { green: 0, fairway: 0, rough: 0, sand: 0, water: 0, ob: 0, trees: 0, fringe: 0, hazard: 0 }, pins = 0;
     for (let i = 0; i < n; i++) {
       const mis = R() < sd.mishit ? 0.55 + 0.25 * R() : 1;    // 뒤땅·토핑 같은 미스 샷(핸디캡이 높을수록 자주)
-      const cl = r.carry * mis + gauss(R) * sd.long, la = r.lateral + gauss(R) * sd.lat;
-      let lx = bx + vx * cl - vy * la, ly = by + vy * cl + vx * la;   // 오른쪽(+lateral) = 진행 방향 기준 오른쪽
+      const g1 = gauss(R), g2 = gauss(R);
+      const cl = r.carry * mis + g1 * sd.long, la = r.lateral + sd.shift + g2 * sd.lat * (sd.wideSide ? (g2 * sd.wideSide > 0 ? sd.wide : sd.narrow) : 1);
+      let lx = bx + vx * cl + vy * la, ly = by + vy * cl - vx * la;   // SIGNFIX 오른쪽(+lateral) = 진행 방향 기준 오른쪽 = (vy, -vx). 예전에는 (-vy, vx)라 좌우가 뒤집혀 있었다
       let s = surfaceAt(H, lx, ly);
       if (s !== 'water' && s !== 'ob' && s !== 'hazard') {    // 구르기(지면 종류·단단함)
         const rl = roll({ carry: cl, descent: r.descent }, s === 'sand' ? 'sand' : s, cond.firmness, 0) * (lie === 'rough_light' ? (L.roll || 1) : 1);
@@ -537,17 +558,18 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
       if (s !== 'water' && s !== 'ob' && s !== 'green') e = e;
       sum += 1 + amateur(e, hcp) - (s === 'water' || s === 'ob' ? 0 : 0);
       if (s === 'green' && dleft < 6) pins++;
+      leaves.push(s === 'ob' ? dp0 : dleft);
     }
-    const exp = sum / n;
-    return { club: k, aim: [ax, ay], carry: r.carry, lateral: r.lateral, apex: r.apex, descent: r.descent, exp,
+    const exp = sum / n; leaves.sort((a, b) => a - b);
+    return { club: k, aim: [ax, ay], carry: r.carry, lateral: r.lateral, bias: sd.shift, leave: leaves[leaves.length >> 1], apex: r.apex, descent: r.descent, exp,
       p: Object.fromEntries(Object.entries(cnt).map(([a, b]) => [a, b / n])), close: pins / n, sd, along: r.along, cross: r.cross };
   }
   // 목표 지점(사용자가 찍은 곳)을 향해 클럽마다 쳐 보기 — 클럽별 조준·기대 타수·페어웨이/OB/해저드/벙커 확률
   function evalTarget(H, bx, by, tx, ty, opt) {
-    const { bag, cond, hcp, lie = 'fairway', slope, lefty, n = 160, seed = 11 } = opt;
+    const { bag, cond, hcp, lie = 'fairway', slope, lefty, n = 160, seed = 11 } = opt, P = opt.player || null;
     const L = LIE[lie] || LIE.fairway, fromLie = lie === 'tee' ? 'tee' : /bunker/.test(lie) ? 'sand' : lie === 'fairway' || lie === 'fringe' ? 'fairway' : 'rough';
     const dp = hyp(bx, by), startE = amateur(base(fromLie, dp), hcp), z0 = H.zAt(bx, by);
-    const X = { bag, cond, hcp, lie, slope, lefty, n, seed, L, startE, z0 };
+    const X = { bag, cond, hcp, lie, slope, lefty, n, seed, L, startE, z0, P };
     const dT = hyp(tx - bx, ty - by) || 1, ux = (tx - bx) / dT, uy = (ty - by) / dT, rows = [];
     for (const k of ORDER.filter((q) => bag[q])) {
       if (L.maxClub && ORDER.indexOf(k) < ORDER.indexOf(L.maxClub)) continue;
@@ -556,9 +578,9 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
       if (est < dT * 0.55 || est > dT * 1.35 + 15) continue;                    // 목표 거리와 너무 먼 클럽은 빼기
       const d = Math.min(est, dT + 5), r = simAim(H, bx, by, k, bx + ux * d, by + uy * d, X);
       // 바람·높낮이로 옆으로 흐르는 만큼 반대로 조준(목표 좌우 오프셋)
-      const drift = r.lateral || 0;
-      const r2 = Math.abs(drift) > 2 ? simAim(H, bx, by, k, bx + ux * d + uy * drift, by + uy * d - ux * drift, X) : r;
-      const best = r2.exp <= r.exp ? Object.assign(r2, { aimOff: -Math.round(drift) }) : Object.assign(r, { aimOff: 0 });
+      const drift = (r.lateral || 0) + (r.bias || 0);
+      const r2 = Math.abs(drift) > 2 ? simAim(H, bx, by, k, bx + ux * d - uy * drift, by + uy * d + ux * drift, X) : r;
+      const best = r2.exp <= r.exp ? Object.assign(r2, { aimOff: Math.round(drift) }) : Object.assign(r, { aimOff: 0 });
       best.short = Math.round(best.carry - dT); best.left = hyp(best.aim[0], best.aim[1]);
       rows.push(best);
     }
@@ -566,6 +588,161 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     const fit = rows.slice().sort((a, b) => Math.abs(a.short) - Math.abs(b.short))[0] || null;
     return { target: [tx, ty], dist: dT, start: startE, rows, best: rows[0] || null, fit, toPinAfter: hyp(tx, ty) };
   }
+  // ---------------------------------------------------------------- 골퍼 특성(구질·구력·손잡이) → 흩어짐
+  // 판단 근거(2026-12 조사, 자세한 출처는 README '골프 캐디 홀 공략 조언'):
+  //  ① 티샷은 핸디캡과 거의 상관없이 페어웨이 46~50%, 좌우 빗나감이 약 25%씩(Shot Scope) → 구질을 적어 둔 골퍼만 한쪽으로 치우치게 본다.
+  //  ② 한쪽으로만 빗나가는 구질이면 그쪽 공간을 비워 두고 조준한다(Golf Digest 'preferred miss', DECADE). 치우침 크기는 가정값이며 라운드 기록이 쌓이면 바꿀 자리.
+  //  ③ 아이언 샷이 짧게 떨어지는 비율: 핸디캡 20은 59%, 10은 42%, 스크래치 25%(Shot Scope·MyGolfSpy 2026) → 미스 샷 비율을 핸디캡에 맞추고 구력·뒤땅/탑볼 성향으로 가감.
+  const CURVE_F = { D: 1, '3W': 1, '5W': 0.95, UT: 0.9, '4I': 0.8, '5I': 0.75, '6I': 0.7, '7I': 0.6, '8I': 0.5, '9I': 0.45, PW: 0.4, AW: 0.35, SW: 0.3, LW: 0.3 };
+  function player(prof) {
+    prof = prof || {};
+    const miss = prof.miss || [], lefty = prof.hand === 'L' || prof.lefty === true, sgn = lefty ? -1 : 1;      // 오른손 슬라이스 = 오른쪽(+)
+    const has = (k) => miss.includes(k), hv = prof.hcp ?? prof.handicap, yv = prof.years;
+    const yrs = yv == null || yv === '' || !isFinite(+yv) ? null : +yv, h = hv == null || hv === '' || !isFinite(+hv) ? 18 : +hv;
+    const cur = (has('slice') ? 1 : 0) - (has('hook') ? 1 : 0), str = (has('push') ? 1 : 0) - (has('pull') ? 1 : 0);
+    const P = { hcp: Math.max(0, Math.min(40, h)), lefty, years: yrs, miss, curve: cur * sgn, push: str * sgn, twoWay: has('slice') && has('hook'), mishitF: 1, sdF: 1 };
+    if (has('fat')) P.mishitF += 0.2; if (has('thin')) P.mishitF += 0.15; if (has('top')) P.mishitF += 0.2;
+    if (has('inconsistent')) { P.mishitF += 0.1; P.sdF *= 1.1; }
+    if (P.twoWay) P.sdF *= 1.1;
+    if (yrs != null) { if (yrs < 2) { P.mishitF *= 1.3; P.sdF *= 1.08; } else if (yrs < 5) P.mishitF *= 1.1; else if (yrs >= 10) P.mishitF *= 0.9; }
+    P.mishitF = Math.min(1.9, P.mishitF);
+    P.level = yrs != null && yrs < 2 ? 'beginner' : P.hcp >= 25 ? 'high' : P.hcp >= 13 ? 'mid' : 'low';
+    return P;
+  }
+  // 비 올 때(공·페이스가 젖음) 캐리 배수. 근거: 젖은 공·페이스 시험(Golf Monthly) 드라이버 281→262야드(-7%), 7번 170→163(-4%), 피칭 129→130(변화 없음).
+  const WET = { D: 0.94, '3W': 0.95, '5W': 0.95, UT: 0.95, '4I': 0.96, '5I': 0.96, '6I': 0.96, '7I': 0.96, '8I': 0.98, '9I': 0.98, PW: 0.99, AW: 0.99, SW: 0.99, LW: 0.99 };
+  // 오늘 조건이 이 클럽 거리에 주는 영향(평지·무풍·표준 공기 대비): 바람·공기(기온·기압)·높낮이·비로 나눠 보여 준다
+  function todayOf(club, bagItem, cond, ux, uy, dz, surface) {
+    const c = CLUB[club] || CLUB['7I'], v = calibrate(club, bagItem.carry), f = (o) => fly(Object.assign({ v, launch: c.launch, spin: c.spin }, o));
+    const al = cond.wind[0] * ux + cond.wind[1] * uy, cr = cond.wind[0] * uy - cond.wind[1] * ux;
+    const r0 = f({}), rAll = f({ rho: cond.rho, along: al, cross: cr, dz: dz || 0 }), wet = cond.rain ? (WET[club] ?? 0.97) : 1;
+    const carry = rAll.carry * wet, sf = surface || 'fairway';
+    const run = roll({ carry, descent: rAll.descent }, sf, cond.firmness, 0), run0 = roll({ carry: r0.carry, descent: r0.descent }, sf, 'normal', 0);
+    return { club, std: bagItem.carry, carry, run, run0, total: carry + run, lateral: rAll.lateral, along: al, cross: cr,
+      d: { wind: f({ along: al, cross: cr }).carry - r0.carry, air: f({ rho: cond.rho }).carry - r0.carry, elev: dz ? f({ dz }).carry - r0.carry : 0, rain: rAll.carry * (wet - 1), run: run - run0 } };
+  }
+  // 공에서 d 만큼 나간 지점의 좌우: 벌타가 붙는 곳(OB·물·페널티 구역)이나 숲까지의 거리와 그 사이 폭
+  function corridor(H, bx, by, ux, uy, d) {
+    const cx = bx + ux * d, cy = by + uy * d, nx = -uy, ny = ux, out = { at: d };      // n = 왼쪽
+    [['left', 1], ['right', -1]].forEach(([k, sg]) => {
+      for (let s = 0; s <= 90; s += 2) { const t = surfaceAt(H, cx + nx * s * sg, cy + ny * s * sg);
+        if (t === 'ob' || t === 'water' || t === 'hazard' || t === 'trees') { out[k] = { d: s, kind: t }; break; } }
+    });
+    out.width = out.left && out.right ? out.left.d + out.right.d : null;
+    return out;
+  }
+  // 그린 공략 목표(DECADE·USGA 주니어 교육 자료의 기준): 핀이 가까운 그린 끝에서 '남은 거리의 5%'보다 안쪽에 있으면 그만큼 그린 안쪽을 본다. 러프·벙커에서는 8%(내가 넓힌 값).
+  function greenTarget(H, bx, by, lie) {
+    const G = H.green; if (!G || G.length < 3) return null;
+    const d = hyp(bx, by), clean = lie === 'fairway' || lie === 'tee' || lie === 'fringe', m = Math.max(4, d * (clean ? 0.05 : 0.08)), c = polyCentroid(G);
+    let e = Infinity, ex = 0, ey = 0;
+    for (let i = 0; i < G.length; i++) { const a = G[i], b = G[(i + 1) % G.length], vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy || 1;
+      const t = Math.max(0, Math.min(1, (-a[0] * vx - a[1] * vy) / L2)), qx = a[0] + vx * t, qy = a[1] + vy * t, dd = hyp(qx, qy); if (dd < e) { e = dd; ex = qx; ey = qy; } }
+    const px = -bx / (d || 1), py = -by / (d || 1), rel = (t) => ({ lat: t[0] * -py + t[1] * px, lon: t[0] * px + t[1] * py });      // lat: 왼쪽 +, lon: 핀보다 멀리 +
+    const E = rel([ex, ey]), edgeSide = Math.abs(E.lat) >= Math.abs(E.lon) ? (E.lat > 0 ? 'left' : 'right') : (E.lon > 0 ? 'back' : 'front');
+    if (!pip(0, 0, G)) return Object.assign({ edge: 0, margin: m, pct: clean ? 5 : 8, target: c, move: hyp(c[0], c[1]), edgeSide, center: c }, rel(c));
+    if (e >= m) return { edge: e, margin: m, pct: clean ? 5 : 8, target: [0, 0], move: 0, lat: 0, lon: 0, edgeSide, center: c };
+    let ux = -ex / (e || 1), uy = -ey / (e || 1); const cl = hyp(c[0], c[1]) || 1;
+    if (e < 0.3) { ux = c[0] / cl; uy = c[1] / cl; }
+    let mv = m - e; const toC = c[0] * ux + c[1] * uy; if (toC > 0) mv = Math.min(mv, toC); else mv = Math.min(mv, 2);
+    const t = [ux * mv, uy * mv];
+    return Object.assign({ edge: e, margin: m, pct: clean ? 5 : 8, target: t, move: mv, edgeSide, center: c }, rel(t));
+  }
+
+  // ---------------------------------------------------------------- 공략 방법(우선순위)
+  // 판단 원칙(출처는 README): 기대 타수가 가장 낮은 길이 1순위. 기대 타수가 거의 같으면(0.03타 안) 벌타 위험이 낮은 쪽.
+  //  레이업은 '좋아하는 거리'가 아니라 위험이 허락하는 만큼 가깝게(Arccos 134만 홀: 60→100야드로 물러서면 0.22타 손해, 페어웨이가 러프보다 0.09~0.18타 유리).
+  const riskOf = (c) => (c.p.ob || 0) * 2 + (c.p.water || 0) + (c.p.hazard || 0) + 0.5 * (c.p.sand || 0) + 0.5 * (c.p.trees || 0);
+  const penOf = (c) => (c.p.ob || 0) + (c.p.water || 0) + (c.p.hazard || 0);
+  const reachOf = (c) => (c.p.green || 0) + (c.p.fringe || 0);
+  const pct = (v) => Math.round((v || 0) * 100) + '%';
+  const LR = (v, lefty) => (v > 0 ? '왼쪽' : '오른쪽');
+  const ro = (w) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; if (c < 0 || c > 11171) return w + '로'; const j = c % 28; return w + (j === 0 || j === 8 ? '로' : '으로'); };      // 아이언으로 / 우드로
+  function nextClub(bag, dist) { let k = null; for (const q of ORDER) if (bag[q] && bag[q].carry >= dist - 3) k = q; return k; }      // 그 거리를 보낼 수 있는 가장 짧은 클럽
+  function plans(H, bx, by, opt, ev) {
+    const lie = opt.lie || 'fairway', dp = hyp(bx, by), all = ev.all, best = ev.best, P = opt.player || player(opt), out = [];
+    const same = (a, b) => a.club === b.club && hyp(a.aim[0] - b.aim[0], a.aim[1] - b.aim[1]) < 10;
+    const add = (key, c) => { if (c && !out.some((o) => same(o.c, c))) out.push({ key, c }); };
+    add('best', best);
+    add('safe', all.filter((c) => c.exp <= best.exp + 0.3 && riskOf(c) <= riskOf(best) - 0.04).sort((a, b) => riskOf(a) - riskOf(b) || a.exp - b.exp)[0]);
+    add('attack', all.filter((c) => c.exp <= best.exp + 0.25 && !same(c, best) && (c.carry >= best.carry + 8 || (reachOf(best) > 0.15 && c.close > best.close + 0.04))).sort((a, b) => (b.carry - a.carry) || a.exp - b.exp)[0]);
+    if (reachOf(best) > 0.05 && reachOf(best) < 0.45 && dp > 120)      // 그린을 노리지만 올릴 확률이 낮을 때: 다음 샷이 편한 페어웨이로 끊어 가는 길도 보여 준다
+      add('layup', all.filter((c) => c.leave >= 35 && c.leave <= 120 && reachOf(c) < 0.05 && c.p.fairway >= 0.5 && c.exp <= best.exp + 0.45).sort((a, b) => a.exp - b.exp)[0]);      // 끊어 갈 때도 기대 타수가 낮은(대개 더 가까운) 쪽
+    if (lie === 'trees' || lie === 'rough_heavy') add('recover', all.slice().sort((a, b) => (b.p.fairway + reachOf(b)) - (a.p.fairway + reachOf(a)) || a.exp - b.exp)[0]);
+    // 고를 수 있게 적어도 세 가지: 모자라면 다른 클럽 가운데 기대 타수가 낮은 순서로 채운다(1순위보다 0.6타 넘게 나쁜 것은 빼고)
+    for (const c of ev.options.slice().sort((a, b) => a.exp - b.exp)) { if (out.length >= 3) break; if (c.exp <= best.exp + 0.6 && !out.some((o) => o.c.club === c.club)) add('alt', c); }
+    const rest = out.slice(1).sort((a, b) => a.c.exp - b.c.exp).slice(0, 3);
+    const gt = greenTarget(H, bx, by, lie);
+    return [out[0]].concat(rest).map((o, i) => describe(H, bx, by, o, i, best, opt, P, gt, ev));
+  }
+  function describe(H, bx, by, o, rank, best, opt, P, gt, ev) {
+    const c = o.c, bag = opt.bag, cond = opt.cond, lie = opt.lie || 'fairway', tee = lie === 'tee', dp = hyp(bx, by), ko = CLUB[c.club].ko;
+    const vx = c.aim[0] - bx, vy = c.aim[1] - by, d = hyp(vx, vy) || 1, ux = vx / d, uy = vy / d, px = -bx / (dp || 1), py = -by / (dp || 1);
+    const ref = Math.min(c.carry, dp), off = Math.round(ref * (ux * -py + uy * px));      // 핀 방향 선 기준: 왼쪽 +, 오른쪽 -
+    const goGreen = reachOf(c) >= 0.12 || c.leave < 25, drift = c.lateral || 0, bias = c.bias || 0;
+    const shorter = c.carry <= best.carry - 8 && riskOf(c) <= riskOf(best);
+    const title = { best: goGreen ? '그린 공략' : tee ? '기본 티샷' : '가장 유리한 길', safe: '안전하게', attack: '공격적으로', layup: '끊어 가기', recover: '일단 빼내기', alt: shorter ? '짧게 안전하게' : c.carry >= best.carry + 8 ? '더 길게' : '다른 클럽으로' }[o.key];
+    const dx = c.exp - best.exp, dTxt = (dx >= 0 ? '+' : '') + dx.toFixed(2) + '타';
+    const why = [], how = [];
+    if (o.key === 'best') {
+      why.push(`기대 타수가 가장 낮습니다(${c.exp.toFixed(2)}타).`);
+      const nx = ev && ev.options.filter((q) => q.club !== c.club).sort((a, b) => a.exp - b.exp)[0];
+      if (nx) why.push(nx.exp - c.exp >= 0.03 ? `다음으로 좋은 ${CLUB[nx.club].ko}보다 ${(nx.exp - c.exp).toFixed(2)}타 유리합니다.` : `${CLUB[nx.club].ko}와 거의 같지만 큰 실수 위험이 더 낮은 쪽을 골랐습니다.`);
+    }
+    if (o.key === 'alt') why.push(`${shorter ? `1순위보다 ${Math.round(best.carry - c.carry)}m 짧게 보내 큰 실수를 줄입니다` : '1순위 다음으로 기대 타수가 낮은 클럽입니다'}. 벌타 위험 ${pct(penOf(c))}(1순위 ${pct(penOf(best))}), 기대 타수 ${dTxt}.`);
+    if (o.key === 'safe') why.push(`벌타 위험 ${pct(penOf(c))}(1순위 ${pct(penOf(best))}) · 벙커 ${pct(c.p.sand)}(1순위 ${pct(best.p.sand)})로 더 안전합니다. 기대 타수 ${dTxt}.`);
+    if (o.key === 'attack') why.push(`${c.carry >= best.carry + 8 ? `1순위보다 ${Math.round(c.carry - best.carry)}m 더 보냅니다` : '핀에 더 가까이 붙이는 길입니다'}. 벌타 위험 ${pct(penOf(c))}(1순위 ${pct(penOf(best))}), 기대 타수 ${dTxt}.`);
+    if (o.key === 'layup') why.push(`그린을 직접 노리면 올릴 확률이 ${pct(reachOf(best))}입니다. 페어웨이 ${pct(c.p.fairway)}로 끊어 가고 다음 샷 ${Math.round(c.leave)}m를 남깁니다. 기대 타수 ${dTxt}.`);
+    if (o.key === 'recover') why.push(`${(LIE[lie] || {}).ko || '이 자리'}에서는 먼저 페어웨이로 돌아가는 것이 큰 실수를 막습니다(페어웨이·그린 ${pct(c.p.fairway + reachOf(c))}). 기대 타수 ${dTxt}.`);
+    // 조준 방법
+    let aimTxt;
+    if (tee) { const A = teeAim(H, bx, by, { ev: { best: c } }); aimTxt = A ? `${A.where} 조준 (${A.sub.split(' · ')[0]})` : '홀 가운데 선 조준'; if (A) { if (A.lines[1]) how.push(A.lines[1]); if (A.lines[2]) how.push(A.lines[2]); } }
+    else aimTxt = Math.abs(off) < 3 ? '핀 방향 조준' : `핀보다 ${LR(off)} ${Math.abs(off)}m 조준`;
+    const td = bag[c.club] ? todayOf(c.club, bag[c.club], cond, ux, uy, H.zAt(c.aim[0], c.aim[1]) - H.zAt(bx, by), tee || !goGreen ? 'fairway' : 'green') : null;
+    if (td) how.unshift(`${ko} 오늘 캐리 약 ${Math.round(c.carry)}m(평소 ${Math.round(td.std)}m)${!goGreen && td.run >= 2 ? `, 굴러서 약 ${Math.round(td.run)}m 더` : ''}.`);
+    if (Math.abs(drift) > 2) how.push(`바람·경사로 ${LR(-drift)}으로 약 ${Math.abs(drift).toFixed(0)}m 밀리는 것을 넣은 조준입니다.`);
+    if (Math.abs(bias) > 2) how.push(`평소 ${LR(-bias)}으로 가는 구질(약 ${Math.abs(bias).toFixed(0)}m)을 넣은 조준입니다. 휘는 쪽을 비워 두세요.`);
+    if (goGreen && gt && gt.move > 1.5) how.push(`핀이 그린 ${({ left: '왼쪽', right: '오른쪽', front: '앞쪽', back: '뒤쪽' })[gt.edgeSide]} 끝에서 ${gt.edge.toFixed(0)}m라 가깝습니다. 남은 거리의 ${gt.pct}%(${gt.margin.toFixed(0)}m)만큼은 그린 안쪽을 보는 것이 기준입니다.`);
+    if (goGreen && !tee && P.hcp >= 8 && c.carry >= dp - 2) how.push('아마추어는 그린을 놓칠 때 대부분 짧습니다. 핀 앞이 아니라 그린 가운데까지 닿는 클럽으로 골랐습니다.');
+    if (o.key === 'layup' || (!goGreen && !tee && o.key !== 'recover')) how.push('좋아하는 거리를 남기려고 일부러 물러서지 않습니다. 위험이 없는 만큼은 가깝게 보내는 것이 유리합니다.');
+    const nk = c.leave > 50 ? nextClub(bag, c.leave) : null;
+    const next = c.leave <= 0 ? null : reachOf(c) >= 0.5 ? { kind: 'putt', dist: c.leave, text: `대부분 그린에 올라갑니다(남는 거리 중간값 ${c.leave.toFixed(0)}m 퍼트).` }
+      : c.leave <= 50 ? { kind: 'chip', dist: c.leave, text: `다음은 약 ${Math.round(c.leave)}m 어프로치.` }
+      : nk ? { kind: 'full', dist: c.leave, club: nk, text: `다음 샷 약 ${Math.round(c.leave)}m(${CLUB[nk].ko} 거리).` } : { kind: 'far', dist: c.leave, text: `다음 샷 약 ${Math.round(c.leave)}m가 남아 한 번 더 끊어 가야 합니다.` };
+    const say = `${rank + 1}순위, ${title}. ${ro(ko)} ${aimTxt.replace(/(\d+)m/g, '$1미터')}. ${next ? next.text.replace(/(\d+)m/g, '$1미터') : ''}`;
+    return { key: o.key, rank, title, club: c.club, clubKo: ko, aim: c.aim, carry: c.carry, lateral: drift, bias, sd: c.sd, exp: c.exp, dExp: dx, p: c.p, pen: penOf(c), risk: riskOf(c), greenP: reachOf(c), fairP: c.p.fairway || 0,
+      leave: c.leave, next, off, goGreen, aimTxt, why, how, say, today: td, c };
+  }
+  // 티샷 전략: 오늘 조건이 드라이버 거리에 주는 영향, 낙하 지점 좌우 위험 사이 폭, 드라이버를 잡을지의 기준
+  // 기준(Scott Fawcett·DECADE): 드라이버가 기본. 낙하 지점 좌우의 벌타 구역이 약 60m(65야드)보다 좁게 붙어 있거나 페어웨이가 벙커·숲 사이 37m(40야드) 아래로 좁아지면 다시 생각한다.
+  function teePlan(H, bx, by, opt, ev, PL) {
+    const bag = opt.bag, cond = opt.cond, P = opt.player || player(opt), long = ORDER.find((k) => bag[k]); if (!long) return null;
+    const best = ev.best, vx = best.aim[0] - bx, vy = best.aim[1] - by, d = hyp(vx, vy) || 1, ux = vx / d, uy = vy / d, z0 = H.zAt(bx, by);
+    const td = todayOf(long, bag[long], cond, ux, uy, H.zAt(bx + ux * bag[long].carry, by + uy * bag[long].carry) - z0, 'fairway');
+    const cw = (dist) => [-15, 0, 15].map((q) => corridor(H, bx, by, ux, uy, dist + q)).sort((a, b) => (a.width ?? 999) - (b.width ?? 999))[0];
+    const cL = cw(td.total), cB = best.club === long ? cL : cw(best.carry + 5), out = { long, today: td, corr: cL, corrBest: cB, lines: [] };
+    const kind = { ob: 'OB', water: '물', hazard: '페널티 구역(숲)', trees: '숲' }, lk = CLUB[long].ko, bk = CLUB[best.club].ko;
+    const wTxt = (c) => (c.width == null ? '한쪽 이상이 열려 있음' : `${c.width}m(왼쪽 ${kind[c.left.kind]} ${c.left.d}m · 오른쪽 ${kind[c.right.kind]} ${c.right.d}m)`);
+    out.narrow = cL.width != null && cL.width < 60;
+    const cand = (k) => ev.options.find((o) => o.club === k) || ev.all.filter((o) => o.club === k).sort((a, b) => a.exp - b.exp)[0];
+    const lc = cand(long);
+    const open1 = (c) => { const o = [!c.left ? '왼쪽' : '', !c.right ? '오른쪽' : ''].filter(Boolean), cl = c.left ? `왼쪽 ${kind[c.left.kind]} ${c.left.d}m` : c.right ? `오른쪽 ${kind[c.right.kind]} ${c.right.d}m` : ''; return `낙하 지점 ${o.join('·')} 90m 안에 벌타 구역이 없어 폭이 넉넉합니다${cl ? `(${cl})` : ''}`; };
+    if (best.club === long) out.lines.push(cL.width == null ? `${lk}가 기본입니다. ${open1(cL)}.` : `${lk}가 기본입니다. 낙하 지점 좌우 위험 사이 폭 ${wTxt(cL)}${out.narrow ? ', 기준 60m보다 좁지만 그래도 기대 타수가 가장 낮습니다' : ', 기준 60m 이상'}.`);
+    else out.lines.push(`${lk} 낙하 지점(약 ${Math.round(td.total)}m)의 좌우 위험 사이 폭은 ${wTxt(cL)}${out.narrow ? '로 기준 60m보다 좁습니다' : ''}. ${ro(bk)} 치면 ${cB.width != null ? `폭 ${cB.width}m` : '좌우가 더 열린 곳'}에 떨어지고 기대 타수가 ${lc ? (lc.exp - best.exp).toFixed(2) + '타' : '더'} 낮습니다.`);
+    const parts = [];
+    const add = (v, t) => { if (Math.abs(v) >= 1) parts.push(`${t} ${v > 0 ? '+' : ''}${Math.round(v)}m`); };
+    add(td.d.wind, td.along < -0.7 ? '맞바람' : td.along > 0.7 ? '뒤바람' : '옆바람'); add(td.d.air, '기온·기압'); add(td.d.elev, '높낮이'); add(td.d.rain, '비(젖은 공·페이스)');
+    out.effect = `오늘 ${lk}: 캐리 ${Math.round(td.carry)}m(평소 ${Math.round(td.std)}m) + 런 ${Math.round(td.run)}m = 약 ${Math.round(td.total)}m`;
+    out.parts = parts; out.runTxt = Math.abs(td.d.run) >= 1 ? `땅 상태로 런 ${td.d.run > 0 ? '+' : ''}${Math.round(td.d.run)}m` : '';
+    // 티잉 구역에서 서는 자리(휘는 구질): 휘는 쪽 끝에 티를 꽂고 반대쪽을 보면 쓸 수 있는 폭이 넓어진다
+    const side = P.twoWay ? 0 : P.curve || P.push;
+    if (side) out.lines.push(`평소 ${LR(-side)}으로 가는 구질: 티를 티잉 구역 ${LR(-side)} 끝에 꽂고 페어웨이 ${LR(side)}을 보면 쓸 수 있는 폭이 넓어집니다.`);
+    if (cond.windSpeed >= 6) out.lines.push(`바람이 ${cond.windSpeed.toFixed(0)}m/s로 셉니다. 세게 치려 하지 말고 평소 리듬으로 치세요(세게 치면 스핀이 늘어 바람을 더 탑니다).`);
+    if (cond.rain) out.lines.push('비가 와서 공과 페이스가 젖습니다. 치기 직전에 페이스와 공을 닦고, 긴 클럽일수록 거리가 줄어드는 것을 넣었습니다.');
+    if (cond.firmness === 'frozen') out.lines.push('언 땅이라 많이 튀고 굴러갑니다. 낙하 지점 뒤쪽의 벙커·물·OB까지 굴러갈 수 있는지 보세요.');
+    return out;
+  }
+
   // ---------------------------------------------------------------- 그린 주변(50m 안, 그린 밖)
   // 칩앤런 비율(캐리:굴림, 평지·보통 빠르기) — 잘 알려진 '비율 칩' 경험칙. 빠른 그린·내리막이면 굴림 증가.
   const CHIP = { '7I': [1, 4], '8I': [1, 3], '9I': [1, 2], PW: [1, 1.5], AW: [1, 1], SW: [1, 0.7], LW: [1, 0.4] };
@@ -728,17 +905,21 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     const lie = opt.lie || 'fairway', phase = opt.phase || phaseOf(H, bx, by, lie), info = holeInfo(H, bx, by);
     const ux = -bx / (info.toPin || 1), uy = -by / (info.toPin || 1), cond = opt.cond, lefty = opt.lefty;
     const res = { phase, info, wind: windKo(cond.windSpeed, cond.windDir, ux, uy), lines: [] };
+    const P = res.player = opt.player || player({ hcp: opt.hcp, hand: lefty ? 'L' : 'R', miss: opt.miss || [], years: opt.years });
     if (phase === 'putt') return res;
     res.pl = playsLike(opt.bag, cond, info.toPin, info.dz, ux, uy);
-    const slope = opt.slope || (H.dem && lie !== 'tee' ? lieSlope(H, bx, by, ux, uy) : null);
+    const slope = opt.slope || (H.dem && lie !== 'tee' ? lieSlope(H, bx, by, ux, uy, lefty) : null);
     if (slope) { res.slope = slope; const s = slopeLie('7I', slope.up, slope.side, lefty); res.slopeNotes = s.notes; }
     if (phase === 'bunker' || phase === 'around') {
       const toEdge = info.front != null ? Math.max(0, info.front) : Math.max(0, info.toPin - 12);
       res.short = shortGame({ toEdge, toPin: info.toPin, lie, slopeAlong: opt.greenAlongPct || 0, stimp: opt.stimp, sand: opt.sand, lip: opt.lip, hcp: opt.hcp, overHazard: info.hazards.some((h) => h.reach < toEdge) });
       return res;
     }
-    res.ev = evaluate(H, bx, by, { bag: opt.bag, cond, hcp: opt.hcp, lie, slope, lefty, n: opt.n || 140 });
+    res.ev = evaluate(H, bx, by, { bag: opt.bag, cond, hcp: opt.hcp, lie, slope, lefty, n: opt.n || 140, player: P });
     const b = res.ev.best, L = LIE[lie] || LIE.fairway;
+    const po = { bag: opt.bag, cond, hcp: opt.hcp, lie, player: P };
+    res.plans = plans(H, bx, by, po, res.ev);
+    if (phase === 'tee') res.tee = teePlan(H, bx, by, po, res.ev);
     res.lines.push(`${CLUB[b.club].ko}: 오늘 캐리 약 ${b.carry.toFixed(0)}m (평소 ${opt.bag[b.club].carry}m).`);
     if (Math.abs(b.off) >= 1) res.lines.push(`조준: 핀 방향에서 ${b.off > 0 ? '왼쪽' : '오른쪽'} ${Math.abs(b.off)}m 지점(${b.off > 0 ? '왼쪽' : '오른쪽'}이 넓고 안전).`);
     if (Math.abs(b.lateral) > 2) res.lines.push(`바람·경사로 공이 ${b.lateral > 0 ? '오른쪽' : '왼쪽'}으로 약 ${Math.abs(b.lateral).toFixed(0)}m 흐릅니다 → 그만큼 반대로 보세요.`);
@@ -792,25 +973,29 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     const dirTxt = Math.abs(off) < 4 ? '그린 방향 그대로' : `그린 방향보다 ${off > 0 ? '왼쪽' : '오른쪽'}으로 ${Math.abs(off)}m`;
     const mk = marks.slice(0, 2).map((q) => `${ko[q.side]} ${q.t}m 지점 ${nm[q.kind]}`);
     const obs = Object.entries(ob).filter(([, v]) => v <= 40).map(([k, v]) => `${ko[k]} OB까지 ${v}m`);
-    const avoid = marks.length ? `${ko[marks[0].side]} ${nm[marks[0].kind]}를 피하는 방향` : obs.length ? `${obs[0].split(' ')[0]} OB를 피하는 방향` : '';
+    const away = (side) => (side === 'left' ? off <= -4 : off >= 4);      // 조준이 실제로 그 반대쪽으로 갔을 때만 '피하는 방향'
+    const obSide = (Object.entries(ob).filter(([, v]) => v <= 40)[0] || [])[0];
+    const avoid = marks.length ? (away(marks[0].side) ? `${ko[marks[0].side]} ${nm[marks[0].kind]}${marks[0].kind === 'water' ? '을' : '를'} 피하는 방향` : `${ko[marks[0].side]} ${nm[marks[0].kind]} 주의`)
+      : obSide ? (away(obSide) ? `${ko[obSide]} OB를 피하는 방향` : `${ko[obSide]} OB 주의`) : '';
     return {
       club: b.club, carry: Math.round(b.carry), off, where, fair, marks, ob,
       title: `티샷 방향 · ${where}`, sub: [dirTxt, avoid].filter(Boolean).join(' · '),
-      say: `티샷 방향입니다. ${club}로 캐리 ${Math.round(b.carry)}미터, ${where}를 보세요. ${dirTxt.replace('m', '미터')}입니다.` + (mk.length ? ' ' + mk.join(', ').replace(/m/g, '미터') + '이 있습니다.' : '') + (obs.length ? ' ' + obs.join(', ').replace(/m/g, '미터') + '.' : ''),
+      say: `티샷 방향입니다. ${ro(club)} 캐리 ${Math.round(b.carry)}미터, ${where}${/[선]$/.test(where) ? '을' : '를'} 보세요. ${dirTxt.replace('m', '미터')}입니다.` + (mk.length ? ' ' + mk.join(', ').replace(/m/g, '미터') + '이 있습니다.' : '') + (obs.length ? ' ' + obs.join(', ').replace(/m/g, '미터') + '.' : ''),
       lines: [`${club} 캐리 ${Math.round(b.carry)}m → ${where} 조준(${dirTxt})`].concat(mk.length ? ['낙하 지점 둘레: ' + mk.join(', ')] : []).concat(obs.length ? [obs.join(', ')] : []),
     };
   }
-  function lieSlope(H, bx, by, ux, uy) {
+  function lieSlope(H, bx, by, ux, uy, lefty) {
     const e = 12, z = (x, y) => H.zAt(x, y);      // 30m 급 지형 자료라 12m 간격으로(작은 굴곡은 못 봄)
     const up = Math.atan2(z(bx + ux * e, by + uy * e) - z(bx - ux * e, by - uy * e), 2 * e) / D2R;
-    const sd = Math.atan2(z(bx - uy * e, by + ux * e) - z(bx + uy * e, by - ux * e), 2 * e) / D2R;   // 왼쪽이 높으면 +
+    const sd = (lefty ? 1 : -1) * Math.atan2(z(bx - uy * e, by + ux * e) - z(bx + uy * e, by - ux * e), 2 * e) / D2R;   // 공이 발보다 높으면 +: 왼손잡이는 왼쪽 땅이 높을 때, 오른손잡이는 오른쪽 땅이 높을 때
     const cap = (v) => Math.max(-6, Math.min(6, Math.round(v * 10) / 10));
     return { up: cap(up), side: cap(sd), src: 'dem' };
   }
 
   const API = { enu, unenu, pip, airDensity, RHO_STD, windVec, fly, calibrate, roll, CLUB, ORDER, DEFAULT_CARRY, LIE, slopeLie, base, amateur,
     prepHole, demSample, surfaceAt, holeInfo, conditions, bagOf, dispersion, shotToday, playsLike, evaluate, shortGame, bunkerShot,
-    greenModel, greenZ, gradAt, putt, makeProb, windKo, phaseOf, advise, lieSlope, teeAim, evalTarget, simAim, CHIP, FIRM };
+    greenModel, greenZ, gradAt, putt, makeProb, windKo, phaseOf, advise, lieSlope, teeAim, evalTarget, simAim, CHIP, FIRM,
+    player, plans, teePlan, todayOf, corridor, greenTarget, nextClub, WET };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CaddieEngine = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -840,11 +1025,11 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     const z = o.zoom || 1, px = (o.pan || [0, 0])[0], py = (o.pan || [0, 0])[1];     // 손가락 확대·이동
     const toS = (x, y) => { const [a, b] = rot(x, y), u = ox + (a - x0) * sc, v = h - (oy + (b - y0) * sc); return [w / 2 + (u - w / 2) * z + px, h / 2 + (v - h / 2) * z + py]; };
     const toW = (sx0, sy0) => { const sx = (sx0 - px - w / 2) / z + w / 2, sy = (sy0 - py - h / 2) / z + h / 2, a = (sx - ox) / sc + x0, b = (h - sy - oy) / sc + y0; return [a * c + b * s, -a * s + b * c]; };
-    return { toS, toW, sc: sc * z, ang, w, h };
+    return { toS, toW, sc: sc * z, ang, w, h, zoom: z };
   }
-  function path(ctx, T, P, smooth) {
+  function path(ctx, T, P, smooth) { ctx.beginPath(); pathAdd(ctx, T, P, smooth); }
+  function pathAdd(ctx, T, P, smooth) {          // beginPath 없이 이어 붙이기(여러 다각형을 한 번에 오려 낼 때)
     const S = P.map((p) => T.toS(p[0], p[1])), n = S.length;
-    ctx.beginPath();
     if (smooth === false || n < 4) { S.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); return; }
     const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     let st = m(S[n - 1], S[0]); ctx.moveTo(st[0], st[1]);
@@ -889,6 +1074,9 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     ctx.fillStyle = COL.rough; ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 0.18; ctx.fillStyle = COL.rough2; for (let i = -h; i < w; i += 18) { ctx.beginPath(); ctx.moveTo(i, h); ctx.lineTo(i + h, 0); ctx.lineTo(i + h + 8, 0); ctx.lineTo(i + 8, h); ctx.fill(); } ctx.globalAlpha = 1;
     const ph = o.photo && o.photo.im && o.photo.im.complete && o.photo.im.naturalWidth && H.loc ? o.photo : null;
+    const sv = o.slopeView && o.slopeView.mode && o.slopeView.mode !== 'off' ? o.slopeView : null, so = { greenZ: o.greenZ, greenZsrc: o.greenZsrc, ball: o.ball, spacing: o.slopeSpacing, still: o.slopeStill, anim: o.slopeAnim };
+    let sinfo = null;
+    const gband = (want) => (sinfo && sinfo.band && !sinfo.band.flat ? [bandLines(sinfo.band, Math.round(Math.max(want, Math.min(26, want * (T.zoom || 1)))))] : null);      // 색 보기: 그린 등고선을 높낮이 띠 경계에 맞춘다
     if (ph) {                      // 항공사진 바탕(위도·경도 상자 세 모서리로 변환)
       const [s0, n0, w0, e0] = ph.bb, W = ph.im.naturalWidth, Hh = ph.im.naturalHeight;
       const q = (la, lo) => { const p = H.loc(la, lo); return T.toS(p[0], p[1]); };
@@ -900,12 +1088,17 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     if (H.boundary) { ctx.save(); ctx.setLineDash([8, 6]); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3; poly(ctx, T, H.boundary, null, '#ff3b3b', 2.5); ctx.restore(); }
     if (ph) {                      // 사진 위: 뚜렷한 테두리·무늬
       areas(ctx, H, T, true);
+      if (sv) { sinfo = slopeLayer(ctx, H, T, sv, Object.assign({ pass: 'under' }, so));      // 경사 색은 등고선 아래에
+        if (sv.mode === 'color') { H.water.concat(H.lateral).forEach((P) => poly(ctx, T, P, pat(ctx, 'water') || COL.water, '#8fd4ff', 2.4)); H.bunkers.forEach((P) => poly(ctx, T, P, pat(ctx, 'sand') || COL.sand, '#ffffff', 1.8)); } }
       if (o.relief !== false && H.dem && o.photoRelief !== false) {
         relief(ctx, H, T, { cell: o.reliefCell || 4, tint: false, lines: 14, steps: [1, 2, 2.5, 5, 10], labels: true });
-        if (H.green.length > 2) relief(ctx, H, T, { clip: H.green, zFn: o.greenZ, cell: 2, tint: false, lines: 10, steps: [0.1, 0.2, 0.25, 0.5], unit: 'cm', labels: false });
+        if (H.green.length > 2) relief(ctx, H, T, { clip: H.green, zFn: o.greenZ, cell: 2, tint: false, lines: gband(10) ? 99 : 10, steps: gband(10) || [0.1, 0.2, 0.25, 0.5], unit: 'cm', labels: false });
       }
+      if (sv) sinfo = slopeLayer(ctx, H, T, sv, Object.assign({ pass: 'over' }, so)) || sinfo;
       hazardTags(ctx, H, T);
-      return drawMarks(ctx, H, T, o, null);
+      drawMarks(ctx, H, T, o, null);
+      if (sinfo && o.legend !== false) slopeLegend(ctx, sinfo, 8, o.legendTop ? 40 : h - 68, { top: !!o.legendTop });
+      return null;
     }
     areas(ctx, H, T, false);
     if (!H.fairways.length && H.line.length > 1) {          // 페어웨이가 지도에 없으면 홀 선 ±15m를 옅게
@@ -913,19 +1106,24 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
       H.line.forEach((p, i) => { const [x, y] = T.toS(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.restore();
     }
     let rel = null;
+    if (sv) sinfo = slopeLayer(ctx, H, T, sv, Object.assign({ pass: 'under' }, so));
     if (o.relief !== false && H.dem) {
-      rel = relief(ctx, H, T, { cell: o.reliefCell || 4, alpha: o.reliefAlpha ?? 0.36, lines: o.reliefLines || 22, steps: [0.5, 1, 2, 2.5, 5, 10] });
+      rel = relief(ctx, H, T, { cell: o.reliefCell || 4, alpha: o.reliefAlpha ?? 0.36, tint: !(sv && sv.mode === 'color'), lines: o.reliefLines || 22, steps: [0.5, 1, 2, 2.5, 5, 10] });
       H.water.concat(H.lateral).forEach((P) => poly(ctx, T, P, pat(ctx, 'water'), '#8fd4ff', 2.4));
       H.bunkers.forEach((P) => poly(ctx, T, P, pat(ctx, 'sand'), '#ffffff', 1.8));
       H.fairways.forEach((P) => poly(ctx, T, P, null, '#d9ff8a', 2.6));
       (H.corridor || []).forEach((P) => poly(ctx, T, P, null, H.outAs === 'ob' ? '#fff' : '#ff3341', 2.6));
       if (H.green.length > 2) {     // 그린은 촘촘한 등고선(10cm 안팎)
-        relief(ctx, H, T, { clip: H.green, zFn: o.greenZ, cell: Math.max(2, Math.min(4, (o.reliefCell || 4) / 2)), tint: false, lines: 14, steps: [0.05, 0.1, 0.2, 0.25, 0.5], unit: 'cm', labels: false });
+        relief(ctx, H, T, { clip: H.green, zFn: o.greenZ, cell: Math.max(2, Math.min(4, (o.reliefCell || 4) / 2)), tint: false, lines: gband(14) ? 99 : 14, steps: gband(14) || [0.05, 0.1, 0.2, 0.25, 0.5], unit: 'cm', labels: false });
         poly(ctx, T, H.green, null, COL.greenEdge, 2);
       }
     }
+    if (sv) sinfo = slopeLayer(ctx, H, T, sv, Object.assign({ pass: 'over' }, so)) || sinfo;
     hazardTags(ctx, H, T);
-    return drawMarks(ctx, H, T, o, rel);
+    const colorOn = !!(sv && sv.mode === 'color');      // 색 보기에서는 높이 색 범례 대신 경사 범례
+    drawMarks(ctx, H, T, o, colorOn ? null : rel);
+    if (sinfo && o.legend !== false) slopeLegend(ctx, sinfo, 8, o.legendTop ? (colorOn || !rel ? 40 : 92) : h - (colorOn || !rel ? 68 : 122), { top: !!o.legendTop });
+    return rel;
   }
   // 해저드 이름표(벙커·물·OB)
   function hazardTags(ctx, H, T) {
@@ -1089,15 +1287,19 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     H.bunkers.forEach((P) => poly(ctx, T, P, COL.sand, COL.sandEdge, 1.2));
     H.water.forEach((P) => poly(ctx, T, P, COL.water, COL.waterEdge, 1.2));
     ctx.save(); if (H.greenEst) ctx.setLineDash([5, 4]); poly(ctx, T, H.green, COL.green, COL.greenEdge, 2.5); ctx.restore();
-    let grel = null;
+    let grel = null, sinfo = null;
+    const sv = o.slopeView && o.slopeView.mode && o.slopeView.mode !== 'off' ? o.slopeView : null, so = { only: 'green', greenZ: o.slopeGreenZ !== undefined ? o.slopeGreenZ : o.greenZ, greenZsrc: o.greenZsrc, ball: o.ball, spacing: o.slopeSpacing, still: o.slopeStill, anim: o.slopeAnim };      // slopeGreenZ: 잰 경사만(없으면 지형 자료)
+    if (sv) sinfo = slopeLayer(ctx, H, T, sv, Object.assign({ pass: 'under' }, so));
     if (o.relief !== false && (o.greenZ || H.dem)) {
-      grel = relief(ctx, H, T, { clip: H.green.length > 2 ? H.green : null, zFn: o.greenZ, cell: 3, alpha: 0.5, lines: 18, steps: [0.02, 0.05, 0.1, 0.2, 0.25, 0.5], unit: 'cm' });
+      const gb = sinfo && sinfo.band && !sinfo.band.flat ? [bandLines(sinfo.band, 26)] : null;      // 색 보기: 등고선을 높낮이 띠 경계에 맞춘다
+      grel = relief(ctx, H, T, { clip: H.green.length > 2 ? H.green : null, zFn: o.greenZ, cell: gb ? 2 : 3, alpha: 0.5, tint: !(sv && sv.mode === 'color'), lines: gb ? 99 : 18, steps: gb || [0.02, 0.05, 0.1, 0.2, 0.25, 0.5], unit: 'cm' });
       poly(ctx, T, H.green, null, COL.greenEdge, 2.5);
     }
     // 1m 격자
     ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;
     for (let k = -40; k <= 40; k += 2) { let [a, b] = T.toS(k, -40), [c, d] = T.toS(k, 40); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); [a, b] = T.toS(-40, k); [c, d] = T.toS(40, k); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
     ctx.restore();
+    if (sv) sinfo = slopeLayer(ctx, H, T, sv, Object.assign({ pass: 'over' }, so)) || sinfo;
     // 경사 화살표
     const arrows = o.slopePts && o.slopePts.length ? o.slopePts : (o.slope && o.slope.pct ? [{ x: (o.ball || [0, 0])[0] / 2, y: (o.ball || [0, 0])[1] / 2, pct: o.slope.pct, dir: o.slope.dir }] : []);
     arrows.forEach((p) => {
@@ -1116,10 +1318,408 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     // 컵(실제 크기 10.8cm는 너무 작아 최소 5px)
     const [cx, cy] = T.toS(0, 0); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(5, 0.054 * T.sc), 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
     if (o.ball) ball(ctx, T, o.ball);
-    if (grel && o.legend !== false) legend(ctx, grel, 8, T.h - 54, { title: `그린 높낮이(컵 기준) · 등고선 ${Math.round(grel.iv * 100)}cm${o.greenZsrc ? ' · ' + o.greenZsrc : ''}` });
+    const gcol = !!(sv && sv.mode === 'color');
+    if (sinfo && o.legend !== false) slopeLegend(ctx, sinfo, 8, T.h - (gcol || !grel ? 68 : 122));
+    if (grel && !gcol && o.legend !== false) legend(ctx, grel, 8, T.h - 54, { title: `그린 높낮이(컵 기준) · 등고선 ${Math.round(grel.iv * 100)}cm${o.greenZsrc ? ' · ' + o.greenZsrc : ''}` });
     return grel;
   }
-  root.CaddieDraw = { COL, frame, drawHole, drawGreen, relief, legend, rampColor, flag, ball, shot, label, poly, target, areas, trace };
+  // ================================================================ 경사 보기(페어웨이·그린) — 세 가지 표시를 골라 본다
+  // mode : 'color' 파스텔 무지개색(페어웨이 = 기울기 크기, 그린 = 높낮이 띠) · 'arrow' 화살표(내려가는 쪽으로 흘러감, 길고 빠를수록 급함) · 'flow' 격자 위를 흐르는 점(급할수록 빠름)
+  // range: 'all' 페어웨이+그린 전체 · 'ball' 공 주변 r m(기본 10)
+  // 높이 자료: 페어웨이는 지형 자료(원자료 30m 급이라 큰 기울기만), 그린은 잰 값(평면·측정점 = o.greenZ)이 있으면 그것을 쓴다.
+  // 기울기 격자(경사장)는 홀·자료가 같으면 다시 계산하지 않는다 → 확대·이동·공 이동 때는 그리기만 한다.
+  const PASTEL = [[0, [190, 180, 247]], [0.17, [150, 200, 250]], [0.34, [146, 230, 222]], [0.5, [176, 236, 160]], [0.66, [250, 240, 150]], [0.83, [255, 200, 150]], [1, [255, 158, 176]]];
+  function slopeColor(t) {
+    t = Math.max(0, Math.min(1, t)); let i = 1; while (i < PASTEL.length - 1 && PASTEL[i][0] < t) i++;
+    const [a, ca] = PASTEL[i - 1], [b, cb] = PASTEL[i], f = (t - a) / (b - a || 1);
+    return [0, 1, 2].map((k) => Math.round(ca[k] + (cb[k] - ca[k]) * f));
+  }
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const SVS = { cache: new Map(), builds: 0, buildMs: 0, last: null };
+  const NICE = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 25, 30, 40, 50];      // 격자 간격 후보(m): 촘촘하게 나눠 확대할 때 간격이 조금씩 줄어든다
+  const holeAxes = (H) => { const a = Math.atan2(-H.tee[0], -H.tee[1]); return [Math.cos(a), Math.sin(a)]; };      // 홀 축: q = 티→핀, p = 가로
+  function zPrint(zf) { try { return [zf(3, 0), zf(0, 3), zf(-7, 4), zf(11, -9), zf(40, 25), zf(-60, -110)].map((v) => Math.round(v * 1000)).join(','); } catch (e) { return 'x'; } }
+  // 경사장: 홀 축 상자 bb=[p0,p1,q0,q1] 를 cell m 격자로 나눠 기울기(오르막 +)를 구해 둔다. e = 기울기를 재는 반 간격(m)
+  function slopeField(H, bb, zf, cell, e) {
+    const [c, s] = holeAxes(H);
+    let nx = Math.ceil((bb[1] - bb[0]) / cell) + 1, ny = Math.ceil((bb[3] - bb[2]) / cell) + 1;
+    while (nx * ny > 36000) { cell *= 1.5; nx = Math.ceil((bb[1] - bb[0]) / cell) + 1; ny = Math.ceil((bb[3] - bb[2]) / cell) + 1; }
+    nx = Math.max(2, nx); ny = Math.max(2, ny);
+    const k = Math.max(1, Math.round(e / cell));
+    const key = [bb.map((v) => Math.round(v * 2)).join(','), Math.round(cell * 100), k, Math.round(c * 1e4), Math.round(s * 1e4), zPrint(zf)].join('|');
+    const hit = SVS.cache.get(key); if (hit) { SVS.cache.delete(key); SVS.cache.set(key, hit); return hit; }
+    const t0 = now(), mx = nx + 2 * k, my = ny + 2 * k, Z = new Float32Array(mx * my);
+    for (let j = 0; j < my; j++) for (let i = 0; i < mx; i++) { const p = bb[0] + (i - k) * cell, q = bb[2] + (j - k) * cell; Z[j * mx + i] = zf(p * c + q * s, -p * s + q * c); }
+    const GP = new Float32Array(nx * ny), GQ = new Float32Array(nx * ny), ZC = new Float32Array(nx * ny), d = 2 * k * cell; let max = 0;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = (j + k) * mx + i + k, gp = (Z[a + k] - Z[a - k]) / d, gq = (Z[a + k * mx] - Z[a - k * mx]) / d; ZC[j * nx + i] = Z[a];
+      const m = Math.hypot(gp, gq); if (m > 0.9) continue;      // 높이 자료가 빈 곳(바다 등)에서 생기는 엉뚱한 값은 평탄으로 둔다
+      GP[j * nx + i] = gp; GQ[j * nx + i] = gq; if (m > max) max = m;
+    }
+    const F = { key, c, s, p0: bb[0], q0: bb[2], cell, nx, ny, GP, GQ, Z: ZC, max: max * 100, im: null, imKey: '' };
+    SVS.cache.set(key, F); if (SVS.cache.size > 12) SVS.cache.delete(SVS.cache.keys().next().value);
+    SVS.builds++; SVS.buildMs = now() - t0; return F;
+  }
+  // (x,y) 의 기울기 [gp, gq](홀 축 기준, 오르막이 +). 상자 밖이면 null
+  function fieldAt(F, x, y) {
+    const p = x * F.c - y * F.s, q = x * F.s + y * F.c, fi = (p - F.p0) / F.cell, fj = (q - F.q0) / F.cell;
+    if (fi < 0 || fj < 0 || fi > F.nx - 1 || fj > F.ny - 1) return null;
+    const i = Math.min(F.nx - 2, fi | 0), j = Math.min(F.ny - 2, fj | 0), a = fi - i, b = fj - j, n = F.nx, k = j * n + i;
+    const w00 = (1 - a) * (1 - b), w10 = a * (1 - b), w01 = (1 - a) * b, w11 = a * b;
+    return [F.GP[k] * w00 + F.GP[k + 1] * w10 + F.GP[k + n] * w01 + F.GP[k + n + 1] * w11, F.GQ[k] * w00 + F.GQ[k + 1] * w10 + F.GQ[k + n] * w01 + F.GQ[k + n + 1] * w11];
+  }
+  // 가림(마스크): polys 중 하나 안 · circle=[x,y,r] 안 · not 다각형 밖
+  function mkMask(H, polys, circle, not) {
+    const [c, s] = holeAxes(H); let bb = null;
+    const ori = (P) => { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += (P[j][0] - P[i][0]) * (P[j][1] + P[i][1]); return a; };
+    if (polys) polys = polys.map((P) => (ori(P) < 0 ? P.slice().reverse() : P));      // 도는 방향을 맞춰야 겹친 다각형(페어웨이 안의 그린)이 구멍으로 빠지지 않는다
+    if (polys) { let p0 = Infinity, p1 = -Infinity, q0 = Infinity, q1 = -Infinity;
+      polys.forEach((P) => P.forEach((v) => { const p = v[0] * c - v[1] * s, q = v[0] * s + v[1] * c; if (p < p0) p0 = p; if (p > p1) p1 = p; if (q < q0) q0 = q; if (q > q1) q1 = q; })); bb = [p0, p1, q0, q1]; }
+    if (circle) { const p = circle[0] * c - circle[1] * s, q = circle[0] * s + circle[1] * c, r = circle[2], cb = [p - r, p + r, q - r, q + r];
+      bb = bb ? [Math.max(bb[0], cb[0]), Math.min(bb[1], cb[1]), Math.max(bb[2], cb[2]), Math.min(bb[3], cb[3])] : cb; }
+    if (!bb || !(bb[1] > bb[0]) || !(bb[3] > bb[2])) return null;
+    const has = (x, y) => (!circle || Math.hypot(x - circle[0], y - circle[1]) <= circle[2]) && (!polys || polys.some((P) => pipL(x, y, P))) && !(not && pipL(x, y, not));
+    const key = (polys ? polys.length + ':' + polys.map((P) => P.length + '@' + Math.round(P[0][0] * 10) + ',' + Math.round(P[0][1] * 10)).join('/') : '') + (circle ? '|c' + circle.map((v) => Math.round(v * 2)).join(',') : '') + (not ? '|n' + not.length : '');
+    return { polys, circle, not, bb, has, key };
+  }
+  function maskClip(ctx, T, M) {
+    if (M.circle) { const [x, y] = T.toS(M.circle[0], M.circle[1]), e = T.toS(M.circle[0] + M.circle[2], M.circle[1]); ctx.beginPath(); ctx.arc(x, y, Math.hypot(e[0] - x, e[1] - y), 0, Math.PI * 2); ctx.clip(); }
+    if (M.polys) { ctx.beginPath(); M.polys.forEach((P) => pathAdd(ctx, T, P)); ctx.clip(); }
+    if (M.not) { ctx.beginPath(); ctx.rect(-4000, -4000, T.w + 8000, T.h + 8000); pathAdd(ctx, T, M.not); ctx.clip('evenodd'); }
+  }
+  // 페어웨이 범위: 페어웨이 → 없으면 플레이 구역 → 그것도 없으면 홀 선 좌우 18m
+  function fairPolys(H) {
+    let P = (H.fairways || []).filter((p) => p && p.length > 2); if (P.length) return P;
+    P = (H.corridor || []).filter((p) => p && p.length > 2); if (P.length) return P;
+    const L = H.line && H.line.length > 1 ? H.line : [H.tee, [0, 0]], A = [], B = [];
+    L.forEach((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1; A.push([p[0] - dy / d * 18, p[1] + dx / d * 18]); B.unshift([p[0] + dy / d * 18, p[1] - dx / d * 18]); });
+    return [A.concat(B)];
+  }
+  const demSrc = (H) => (!H.dem || !H.dem.src || /30m/.test(H.dem.src) ? '지형 자료 30m급(대략·큰 기울기만)' : '지형 자료 ' + (H.dem.step || '') + 'm');
+  // 그릴 조각들: [{ kind, M(가림), F(경사장), src }] — 그린은 늘 따로 만든다(잰 값이 있으면 더 촘촘하게, 색 보기에서는 높낮이 띠)
+  function slopeParts(H, sv, o) {
+    o = o || {}; const parts = [], g = H.green && H.green.length > 2 ? H.green : null, demOk = !!H.dem;
+    const dstep = (H.dem && H.dem.step) || 6, coarse = !H.dem || !H.dem.src || /30m/.test(H.dem.src), eDem = coarse ? 15 : Math.max(3, Math.min(12, dstep * 1.5)), gz = o.greenZ || null, r = sv.r || 10;      // 30m 급 자료는 30m 폭으로(더 좁게 재면 보간 무늬만 보임)
+    const b0 = sv.ball || o.ball, ball = sv.range === 'ball' && b0 && o.only !== 'green' ? b0 : null;
+    const snap = (bb, m, u) => [Math.floor((bb[0] - m) / u) * u, Math.ceil((bb[1] + m) / u) * u, Math.floor((bb[2] - m) / u) * u, Math.ceil((bb[3] + m) / u) * u];
+    const gsrc = gz ? '그린 ' + (o.greenZsrc || '잰 경사') : null, zg = gz || (demOk ? H.zAt : null);
+    if (o.only === 'green') {
+      const M = zg && mkMask(H, g ? [g] : null, g ? null : [0, 0, 15], null);
+      if (M) parts.push({ kind: 'green', M, F: slopeField(H, snap(M.bb, 1, 1), zg, gz ? 0.5 : 1, gz ? 0.5 : eDem), src: gsrc || '그린 ' + demSrc(H), meas: !!gz });
+      return parts;
+    }
+    const fsrc = (ball ? '' : g && !gz ? '페어웨이·그린 ' : '페어웨이 ') + demSrc(H);
+    if (demOk) {
+      const M = ball ? mkMask(H, null, [ball[0], ball[1], r], g) : mkMask(H, fairPolys(H), null, g);
+      if (M) parts.push({ kind: 'fair', M, F: slopeField(H, snap(M.bb, 1, 3), H.zAt, 3, eDem), src: fsrc });
+    }
+    if (g && zg) {
+      const M = mkMask(H, [g], ball ? [ball[0], ball[1], r] : null, null), Mg = mkMask(H, [g], null, null);
+      if (M && Mg) parts.push({ kind: 'green', M, Mq: Mg, F: slopeField(H, snap(Mg.bb, 1, 1), zg, gz ? 0.5 : 1, gz ? 0.5 : eDem), src: gsrc || fsrc, meas: !!gz });
+    }
+    return parts;
+  }
+  // 색·길이·빠르기의 눈금(가장 급한 쪽 = cap %): 그 범위 기울기의 90% 지점을 넘는 가장 가까운 값. 숫자는 범례에 적는다.
+  const FCAPS = [4, 6, 8, 12, 16, 20, 30, 40], GCAPS = [2, 3, 4, 6, 8, 12];
+  function partQ(P) {
+    const M = P.Mq || P.M; P.F.q = P.F.q || {}; if (P.F.q[M.key] != null) return P.F.q[M.key];
+    const F = P.F, st = F.cell * 2, [p0, p1, q0, q1] = M.bb, v = [];
+    for (let j = Math.ceil(q0 / st); j * st <= q1; j++) for (let i = Math.ceil(p0 / st); i * st <= p1; i++) { const p = i * st, q = j * st, x = p * F.c + q * F.s, y = -p * F.s + q * F.c; if (!M.has(x, y)) continue; const g = fieldAt(F, x, y); if (g) v.push(Math.hypot(g[0], g[1]) * 100); }
+    v.sort((a, b) => a - b); return (F.q[M.key] = v.length ? v[Math.min(v.length - 1, Math.floor(v.length * 0.9))] : 0);
+  }
+  function capFor(H, sv, o, parts) {
+    if (sv.cap) return sv.cap; o = o || {};
+    const gp = parts.find((p) => p.kind === 'green'), pick = (L, q) => L.find((c) => c >= q) || L[L.length - 1];
+    if (gp && (o.only === 'green' || sv.capBy === 'green')) return pick(gp.meas ? GCAPS : FCAPS, partQ(gp));
+    let fp = parts.find((p) => p.kind === 'fair'); if (!fp) return gp ? pick(gp.meas ? GCAPS : FCAPS, partQ(gp)) : 12;
+    if (fp.M.circle) { const all = slopeParts(H, { mode: sv.mode, range: 'all' }, o).find((p) => p.kind === 'fair'); if (all) fp = all; }      // 공 주변만 볼 때도 눈금은 홀 전체 기준(같은 색 = 같은 기울기)
+    return pick(FCAPS, partQ(fp));
+  }
+  const partCaps = (sv, parts, cap) => parts.forEach((P) => { P.cap = !sv.cap && P.kind === 'green' && P.meas ? (GCAPS.find((c) => c >= partQ(P)) || GCAPS[GCAPS.length - 1]) : cap; });
+  function latStep(T, sv, o) {
+    o = o || {}; const base = o.spacing || (sv.mode === 'flow' ? 12 : o.only === 'green' ? 18 : 21), z = o.spacing ? 1 : (T.zoom || 1);
+    const px = base * Math.max(0.66, Math.min(1, Math.pow(z, -0.3)));      // 확대하면 화면에서도 더 촘촘하게(2배 확대 → 약 0.8배 간격)
+    const want = Math.max(o.only === 'green' ? 0.25 : 1, px / T.sc); let st = NICE[NICE.length - 1]; for (const v of NICE) if (v >= want * 0.9) { st = v; break; }      // 바라는 간격보다 10% 까지는 더 촘촘해도 된다
+    if (sv.range === 'ball' && (sv.ball || o.ball) && o.only !== 'green') st = Math.min(st, (sv.r || 10) / 4);
+    return st;
+  }
+  // 경사장 격자에 맞춘 작은 그림(한 칸을 sub×sub 점으로 그린 것)을 화면 변환으로 늘려 붙인다(다시 그릴 때 계산 없음)
+  function putField(ctx, T, F, im, sub) {
+    const W = (p, q) => T.toS(p * F.c + q * F.s, -p * F.s + q * F.c), O = W(F.p0, F.q0), U = W(F.p0 + F.cell / sub, F.q0), V = W(F.p0, F.q0 + F.cell / sub);
+    ctx.save(); ctx.transform(U[0] - O[0], U[1] - O[1], V[0] - O[0], V[1] - O[1], O[0], O[1]); ctx.imageSmoothingEnabled = true; ctx.drawImage(im, -0.5, -0.5); ctx.restore();
+  }
+  // 색(페어웨이): 기울기 크기
+  function slopeTint(ctx, T, F, cap, alpha) {
+    if (typeof document === 'undefined') return;
+    const ik = cap + '|' + alpha;
+    if (!F.im || F.imKey !== ik) {
+      const off = document.createElement('canvas'); off.width = F.nx; off.height = F.ny; const oc = off.getContext('2d'), img = oc.createImageData(F.nx, F.ny), al = Math.round(255 * alpha);
+      for (let k = 0; k < F.nx * F.ny; k++) { const c = slopeColor(Math.hypot(F.GP[k], F.GQ[k]) * 100 / cap); img.data[k * 4] = c[0]; img.data[k * 4 + 1] = c[1]; img.data[k * 4 + 2] = c[2]; img.data[k * 4 + 3] = al; }
+      oc.putImageData(img, 0, 0); F.im = off; F.imKey = ik;
+    }
+    putField(ctx, T, F, F.im, 1);
+  }
+  // 색(그린): 높낮이를 촘촘한 띠로 — 낮은 곳 보라·파랑 → 높은 곳 분홍. 한 방향으로 고르게 기운 그린은 기울기 크기가 어디나 같아 한 색이 되므로 높낮이로 칠한다.
+  // 띠가 촘촘할수록 급하고, 띠와 직각인 쪽이 내려가는 방향이다.
+  const BIV = [0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 3, 5];      // 띠 간격 후보(m). 띠가 26개를 넘지 않는 가장 촘촘한 간격을 고른다
+  function bandInfo(P) {
+    const F = P.F, M = P.Mq || P.M; F.hb = F.hb || {}; if (F.hb[M.key]) return F.hb[M.key];
+    let mn = Infinity, mx = -Infinity; const inP = (x, y) => !M.polys || M.polys.some((Q) => pipL(x, y, Q));
+    for (let j = 0; j < F.ny; j++) for (let i = 0; i < F.nx; i++) { const p = F.p0 + i * F.cell, q = F.q0 + j * F.cell; if (!inP(p * F.c + q * F.s, -p * F.s + q * F.c)) continue; const z = F.Z[j * F.nx + i]; if (z < mn) mn = z; if (z > mx) mx = z; }
+    if (!isFinite(mn)) { mn = 0; mx = 0; }
+    const rg = mx - mn, flat = rg < 0.004; let iv = BIV[BIV.length - 1]; for (const v of BIV) if (rg / v <= 26) { iv = v; break; }
+    return (F.hb[M.key] = { mn, mx, iv, flat, n: flat ? 1 : Math.max(1, Math.ceil(rg / iv)), im: null, imKey: '', sub: 1 });
+  }
+  // 등고선 간격을 띠 경계에 맞춘다(띠 m개마다 한 줄, 줄 수가 want 를 넘지 않게)
+  function bandLines(band, want) { const rg = band.mx - band.mn; for (const m of [1, 2, 5, 10, 20]) if (rg / (band.iv * m) <= want) return band.iv * m; return band.iv * 50; }
+  function heightBands(ctx, T, P, alpha) {
+    if (typeof document === 'undefined') return null; const B = bandInfo(P), F = P.F, ik = String(alpha);
+    if (!B.im || B.imKey !== ik) {
+      let sub = Math.max(1, Math.min(6, Math.round(F.cell / 0.125))); while (sub > 1 && ((F.nx - 1) * sub + 1) * ((F.ny - 1) * sub + 1) > 420000) sub--;
+      const w = (F.nx - 1) * sub + 1, h = (F.ny - 1) * sub + 1, off = document.createElement('canvas'); off.width = w; off.height = h;
+      const oc = off.getContext('2d'), img = oc.createImageData(w, h), al = Math.round(255 * alpha), D = img.data, rg = B.mx - B.mn || 1, cols = {}, nx = F.nx, Z = F.Z;
+      for (let b = 0; b < h; b++) { const fj = b / sub, j = Math.min(F.ny - 2, fj | 0), v = fj - j;
+        for (let a = 0; a < w; a++) { const fi = a / sub, i = Math.min(nx - 2, fi | 0), u = fi - i, k = j * nx + i;
+          const z = Z[k] * (1 - u) * (1 - v) + Z[k + 1] * u * (1 - v) + Z[k + nx] * (1 - u) * v + Z[k + nx + 1] * u * v, bi = B.flat ? 0 : Math.floor(z / B.iv);
+          let c = cols[bi]; if (!c) { const sh = bi & 1 ? 0.93 : 1; c = cols[bi] = slopeColor(B.flat ? 0.5 : ((bi + 0.5) * B.iv - B.mn) / rg).map((q) => Math.round(q * sh)); }      // 띠가 구분되게 한 줄 걸러 조금 어둡게
+          const o4 = (b * w + a) * 4; D[o4] = c[0]; D[o4 + 1] = c[1]; D[o4 + 2] = c[2]; D[o4 + 3] = al; } }
+      oc.putImageData(img, 0, 0); B.im = off; B.sub = sub; B.imKey = ik;
+    }
+    putField(ctx, T, F, B.im, B.sub); return B;
+  }
+  // 범위 안 격자점(홀 축에 맞춘 st m 간격)마다 fn(x, y, 화면x, 화면y)
+  function eachNode(T, P, st, fn) {
+    const F = P.F, M = P.M, [p0, p1, q0, q1] = M.bb;
+    for (let j = Math.ceil(q0 / st); j * st <= q1; j++) for (let i = Math.ceil(p0 / st); i * st <= p1; i++) {
+      const p = i * st, q = j * st, x = p * F.c + q * F.s, y = -p * F.s + q * F.c, S = T.toS(x, y);
+      if (S[0] < -8 || S[1] < -8 || S[0] > T.w + 8 || S[1] > T.h + 8 || !M.has(x, y)) continue;
+      fn(x, y, S[0], S[1], i, j);
+    }
+  }
+  // 화살표로 그릴 격자점을 모은다: A = [화면 x, y, 내려가는 쪽 ux, uy, 세기 t(0~1), 위상], flat = 거의 평탄한 점
+  function arrowNodes(T, parts, st) {
+    const c = parts[0].F.c, s = parts[0].F.s, O = T.toS(0, 0), ax = T.toS(1, 0), ay = T.toS(0, 1), xx = ax[0] - O[0], xy = ax[1] - O[1], yx = ay[0] - O[0], yy = ay[1] - O[1];      // 땅 1m → 화면 벡터
+    const A = [], flat = [];
+    parts.forEach((P) => { const cap = P.cap || 12; eachNode(T, P, st, (x, y, sx, sy, i, j) => {
+      const g = fieldAt(P.F, x, y); if (!g) return; const gx = g[0] * c + g[1] * s, gy = -g[0] * s + g[1] * c, m = Math.hypot(gx, gy), pct = m * 100;
+      if (pct < cap * 0.03) { flat.push(sx, sy); return; }
+      const ux = -gx / m * xx - gy / m * yx, uy = -gx / m * xy - gy / m * yy, ul = Math.hypot(ux, uy) || 1;
+      let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h = (h ^ (h >>> 16)) >>> 0;      // 격자점마다 정해진 위상(다시 그려도 이어짐)
+      A.push(sx, sy, ux / ul, uy / ul, Math.min(1, pct / cap), h / 4294967296);
+    }); });
+    return { A, flat, stPx: st * Math.hypot(xx, xy) };
+  }
+  const HEAD_C = Math.cos(0.5), HEAD_S = Math.sin(0.5);
+  function arrowPath(ctx, S) {      // S = [x0, y0, x1, y1, ...] 화살표 몸통 + 머리
+    ctx.beginPath();
+    for (let i = 0; i < S.length; i += 4) {
+      const x0 = S[i], y0 = S[i + 1], x1 = S[i + 2], y1 = S[i + 3], L = Math.hypot(x1 - x0, y1 - y0) || 1, hx = (x1 - x0) / L, hy = (y1 - y0) / L, hw = Math.max(3.2, Math.min(9, L * 0.38));
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.moveTo(x1 - hw * (hx * HEAD_C - hy * HEAD_S), y1 - hw * (hy * HEAD_C + hx * HEAD_S)); ctx.lineTo(x1, y1); ctx.lineTo(x1 - hw * (hx * HEAD_C + hy * HEAD_S), y1 - hw * (hy * HEAD_C - hx * HEAD_S));
+    }
+  }
+  function flatDots(ctx, flat, stPx) {      // 거의 평탄한 곳: 작은 점(촘촘할수록 더 작게)
+    if (!flat.length) return; const r = Math.max(1.2, Math.min(2, (stPx || 24) / 11)); ctx.beginPath(); for (let i = 0; i < flat.length; i += 2) { ctx.moveTo(flat[i] + r, flat[i + 1]); ctx.arc(flat[i], flat[i + 1], r, 0, Math.PI * 2); }
+    ctx.fillStyle = 'rgba(' + slopeColor(0) + ',.9)'; ctx.strokeStyle = 'rgba(6,18,43,.55)'; ctx.lineWidth = 1; ctx.fill(); ctx.stroke();
+  }
+  // 멈춘 화살표(3D 바닥 그림·움직임을 쓰지 않는 곳): 내려가는 쪽을 가리키고, 급할수록 길고 따뜻한 색. 거의 평탄하면 점.
+  function slopeArrows(ctx, T, parts, st) {
+    const NB = 6, B = Array.from({ length: NB }, () => []), N = arrowNodes(T, parts, st), A = N.A, stPx = N.stPx;
+    for (let a = 0; a < A.length; a += 6) { const t = A[a + 4], L = stPx * (0.36 + 0.52 * t) / 2; B[Math.min(NB - 1, (t * NB) | 0)].push(A[a] - A[a + 2] * L, A[a + 1] - A[a + 3] * L, A[a] + A[a + 2] * L, A[a + 1] + A[a + 3] * L); }
+    const lw = Math.max(1.5, Math.min(3, stPx / 11));
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let b = 0; b < NB; b++) { if (!B[b].length) continue; arrowPath(ctx, B[b]);
+      ctx.strokeStyle = 'rgba(6,18,43,.62)'; ctx.lineWidth = lw + 2.2; ctx.stroke();
+      ctx.strokeStyle = 'rgb(' + slopeColor((b + 0.5) / NB) + ')'; ctx.lineWidth = lw; ctx.stroke(); }
+    flatDots(ctx, N.flat, stPx); ctx.restore(); return A.length / 6 + N.flat.length / 2;
+  }
+  // 흐르는 화살표: 격자점마다 화살표가 내려가는 쪽으로 한 칸쯤 흘러가며 나타났다 사라진다. 급할수록 길고 빠르다. 상태 없이 시계(초)만으로 그린다.
+  function arrowSim(parts, st, T, o) {
+    o = o || {}; const N = arrowNodes(T, parts, st), A = N.A, flat = N.flat, stPx = N.stPx, n = A.length / 6;
+    const fmax = o.fmax || 1.05, D = stPx * 0.78, NB = 6, NA = 3, AL = [0.34, 0.68, 1], lw = Math.max(1.5, Math.min(3, stPx / 11));
+    const rate = (t) => fmax * (0.12 + 0.88 * t);      // 한 칸을 흘러가는 빠르기(초당 바퀴 수)
+    const at = (k, clock) => { const a = k * 6, ph = (A[a + 5] + clock * rate(A[a + 4])) % 1, off = (ph - 0.5) * D; return [A[a] + A[a + 2] * off, A[a + 1] + A[a + 3] * off, ph, A[a + 4]]; };
+    const draw = (ctx, clock) => {
+      const B = Array.from({ length: NB * NA }, () => []);
+      for (let a = 0; a < A.length; a += 6) {
+        const t = A[a + 4], ph = (A[a + 5] + clock * rate(t)) % 1, off = (ph - 0.5) * D, L = stPx * (0.3 + 0.44 * t) / 2, ux = A[a + 2], uy = A[a + 3], cx = A[a] + ux * off, cy = A[a + 1] + uy * off;
+        const env = Math.min(1, ph / 0.22, (1 - ph) / 0.22), ai = env > 0.78 ? 2 : env > 0.4 ? 1 : 0;
+        B[Math.min(NB - 1, (t * NB) | 0) * NA + ai].push(cx - ux * L, cy - uy * L, cx + ux * L, cy + uy * L);
+      }
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let ai = 0; ai < NA; ai++) for (let b = 0; b < NB; b++) {
+        const S = B[b * NA + ai]; if (!S.length) continue; arrowPath(ctx, S);
+        ctx.strokeStyle = 'rgba(6,18,43,' + (0.6 * AL[ai]).toFixed(2) + ')'; ctx.lineWidth = lw + 2.2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(' + slopeColor((b + 0.5) / NB) + ',' + AL[ai] + ')'; ctx.lineWidth = lw; ctx.stroke();
+      }
+      flatDots(ctx, flat, stPx);
+    };
+    return { kind: 'arrow', draw, at, rate, n, flat: flat.length / 2, st, stPx, D, A };
+  }
+  // 흐름의 바탕: 범위를 살짝 어둡게 하고 격자선을 긋는다(점은 겹침 캔버스에서 움직인다)
+  function flowGrid(ctx, T, parts, st) {
+    parts.forEach((P) => { const F = P.F, [p0, p1, q0, q1] = P.M.bb, W = (p, q) => T.toS(p * F.c + q * F.s, -p * F.s + q * F.c);
+      ctx.save(); maskClip(ctx, T, P.M); ctx.fillStyle = 'rgba(6,18,43,.34)'; ctx.fillRect(-10, -10, T.w + 20, T.h + 20); ctx.beginPath();
+      for (let i = Math.ceil(p0 / st); i * st <= p1; i++) { const a = W(i * st, q0), b = W(i * st, q1); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+      for (let j = Math.ceil(q0 / st); j * st <= q1; j++) { const a = W(p0, j * st), b = W(p1, j * st); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+      ctx.strokeStyle = 'rgba(255,255,255,.36)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); });
+  }
+  // 경사 그림(멈춘 부분). pass: 'under' = 등고선 아래에 깔리는 색 · 'over' = 화살표·격자 · 없으면 둘 다
+  // o.anim: 화살표는 겹침 캔버스에서 흘러가게 그린다(여기서는 그리지 않음) · o.still: 움직임 없이 모두 멈춘 그림으로
+  function slopeLayer(ctx, H, T, sv, o) {
+    if (!sv || !sv.mode || sv.mode === 'off') return null;
+    o = o || {}; const t0 = now(), b0 = SVS.builds, parts = slopeParts(H, sv, o);
+    const cap = parts.length ? capFor(H, sv, o, parts) : 12, pass = o.pass || 'all', ball = sv.range === 'ball' && o.only !== 'green' ? (sv.ball || o.ball) : null;
+    partCaps(sv, parts, cap); const gp = parts.find((p) => p.kind === 'green'), fp = parts.find((p) => p.kind === 'fair');
+    const info = { mode: sv.mode, cap, gcap: gp && fp && gp.cap !== cap ? gp.cap : null, range: ball ? 'ball' : 'all', r: sv.r || 10, none: !parts.length, src: parts.map((p) => p.src).filter((v, i, a) => a.indexOf(v) === i), n: 0, st: 0, band: null, bandOnly: false, anim: false,
+      max: parts.length ? Math.max(...parts.map((p) => p.F.max)) : 0, rough: cap >= 20 && parts.some((p) => /30m/.test(p.src)), cells: parts.reduce((a, p) => a + p.F.nx * p.F.ny, 0), built: 0, ms: 0 };
+    if (parts.length) {
+      if (sv.mode === 'color') {
+        if (gp) { const B = bandInfo(gp); info.band = { iv: B.iv, mn: B.mn, mx: B.mx, n: B.n, flat: B.flat }; info.bandOnly = !fp; }
+        if (pass !== 'over') parts.forEach((p) => { ctx.save(); maskClip(ctx, T, p.M); if (p.kind === 'green') heightBands(ctx, T, p, o.alpha == null ? 0.82 : o.alpha); else slopeTint(ctx, T, p.F, cap, o.alpha == null ? 0.74 : o.alpha); ctx.restore(); });
+      }
+      if (sv.mode !== 'color' && pass !== 'under') {
+        const st = info.st = latStep(T, sv, o);
+        if (sv.mode === 'flow') flowGrid(ctx, T, parts, st);
+        if (sv.mode === 'arrow' && o.anim && !o.still) info.anim = true;      // 화살표는 겹침 캔버스에서 흘러간다
+        else if (sv.mode === 'arrow' || o.still) info.n = slopeArrows(ctx, T, parts, st);
+      }
+      if (ball && pass !== 'under') { const [x, y] = T.toS(ball[0], ball[1]), e = T.toS(ball[0] + info.r, ball[1]); ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, Math.hypot(e[0] - x, e[1] - y), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    }
+    info.built = SVS.builds - b0; info.ms = now() - t0; SVS.last = info; return info;
+  }
+  const cmTxt = (m) => { const c = m * 100; return (Math.abs(c) >= 100 ? (Math.round(m * 10) / 10) + 'm' : (Math.round(c * 10) / 10) + 'cm'); };
+  function slopeLegend(ctx, info, x, y, o) {
+    if (!info || info.none) return; o = o || {}; const cap = info.cap, src = info.src.join(' · '), bo = info.mode === 'color' && info.band && (info.bandOnly || o.green);      // bo: 그린 화면(높낮이 띠)
+    if (o.compact) {      // 휴대폰: 한 줄(0 ▭▭▭ cap%+ / 낮음 ▭▭▭ 높음)
+      const W = 96, l = bo ? '낮음' : '0', t = bo ? (info.band.flat ? '높음 · 그린 평탄' : '높음 · 띠 ' + cmTxt(info.band.iv)) : cap + '%+'; ctx.save(); ctx.font = '700 10px system-ui, sans-serif'; const lw = ctx.measureText(l).width, tw = ctx.measureText(t).width;
+      ctx.fillStyle = 'rgba(10,20,30,.72)'; ctx.fillRect(x, y, W + lw + tw + 24, 20);
+      for (let i = 0; i < W; i++) { ctx.fillStyle = 'rgb(' + slopeColor(i / W) + ')'; ctx.fillRect(x + 10 + lw + i, y + 6, 1, 8); }
+      ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(l, x + 6, y + 10.5); ctx.fillText(t, x + 15 + lw + W, y + 10.5); ctx.restore(); return;
+    }
+    const extra = bo ? null : info.mode === 'color' && info.band ? '그린은 높낮이 띠(보라 낮음 → 분홍 높음)' : info.gcap ? '그린 눈금 0~' + info.gcap + '%' : null;
+    const title = bo ? (info.band.flat ? '그린 높낮이 색 · 평탄(높낮이 차이 없음)' : '그린 높낮이 색 · 띠 간격 ' + cmTxt(info.band.iv) + '(촘촘할수록 급함)') : ({ color: '경사 색 · 기울기(%)', arrow: '화살표 · 내려가는 쪽으로 흐름, 길고 빠를수록 급함', flow: '흐름 · 내려가는 쪽, 빠를수록 급함' }[info.mode] || '경사');
+    ctx.save(); ctx.font = '600 10px system-ui, sans-serif'; const W = Math.max(150, Math.ceil(Math.max(ctx.measureText(src).width, ctx.measureText(title).width, extra ? ctx.measureText(extra).width : 0)) - 4), Hh = extra ? 74 : 60;
+    if (extra && !o.top) y -= 14;
+    ctx.fillStyle = 'rgba(10,20,30,.74)'; ctx.fillRect(x, y, W + 16, Hh);
+    for (let i = 0; i < W; i++) { ctx.fillStyle = 'rgb(' + slopeColor(i / W) + ')'; ctx.fillRect(x + 8 + i, y + 19, 1, 9); }
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillText(title, x + 6, y + 4);
+    if (bo) { const f = (v) => (v > 0 ? '+' : '') + cmTxt(v); ctx.fillText('낮음 ' + f(info.band.mn), x + 6, y + 31); ctx.textAlign = 'right'; ctx.fillText('높음 ' + f(info.band.mx), x + W + 10, y + 31); }
+    else { ctx.fillText('0 평탄', x + 6, y + 31); ctx.textAlign = 'center'; ctx.fillText(cap / 2 + '%', x + 8 + W / 2, y + 31); ctx.textAlign = 'right'; ctx.fillText(cap + '%+ 급함', x + W + 10, y + 31); }
+    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.fillText(src, x + 6, y + 45); if (extra) ctx.fillText(extra, x + 6, y + 59); ctx.restore();
+  }
+  // ---------------------------------------------------------------- 흐름(움직이는 점): 격자선을 따라 내려가는 쪽으로, 급할수록 빠르게
+  function flowSim(parts, st, o) {
+    o = o || {}; const c = parts[0].F.c, s = parts[0].F.s;
+    const edgesOf = (PP) => { const L = []; PP.forEach((P, pi) => { const [p0, p1, q0, q1] = P.M.bb, has = (p, q) => P.M.has(p * c + q * s, -p * s + q * c);
+      for (let j = Math.ceil(q0 / st); j * st <= q1; j++) for (let i = Math.ceil(p0 / st); i * st <= p1; i++) { const p = i * st, q = j * st; if (!has(p, q)) continue; if (has(p + st, q)) L.push(p, q, 0, pi); if (has(p, q + st)) L.push(p, q, 1, pi); } }); return L; };
+    let E = edgesOf(parts), nE = E.length / 4; const N = nE ? Math.max(6, Math.min(o.maxN || 1400, Math.round(nE * (o.dens || 1)))) : 0, vmax = o.vmax || 72;
+    const PT = new Float32Array(N * 5), TY = new Uint8Array(N), PI = new Uint8Array(N);      // p, q, 나이, 수명, 속도(px/초, 부호)
+    let seed = (o.seed || 20261225) >>> 0; const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const spawn = (k, T, first) => {
+      for (let tr = 0; tr < 7; tr++) {
+        const e = ((rnd() * nE) | 0) * 4, ty = E[e + 2], f = rnd() * st, p = E[e] + (ty ? 0 : f), q = E[e + 1] + (ty ? f : 0);
+        if (T && tr < 6) { const S = T.toS(p * c + q * s, -p * s + q * c); if (S[0] < 0 || S[1] < 0 || S[0] > T.w || S[1] > T.h) continue; }
+        const a = k * 5, life = 2.4 + rnd() * 2.4; PT[a] = p; PT[a + 1] = q; PT[a + 2] = first ? rnd() * life : 0; PT[a + 3] = life; PT[a + 4] = 0; TY[k] = ty; PI[k] = E[e + 3]; return;
+      }
+    };
+    let inited = false;
+    const step = (dt, T, cap) => {
+      if (!N || !nE) return; if (!inited) { for (let k = 0; k < N; k++) spawn(k, T, true); inited = true; }
+      const pxm = T.sc || 1;
+      for (let k = 0; k < N; k++) {
+        const a = k * 5, p = PT[a], q = PT[a + 1], P = parts[PI[k]] || parts[0], x = p * c + q * s, y = -p * s + q * c; PT[a + 2] += dt;
+        const g = PT[a + 2] < PT[a + 3] && P.M.has(x, y) ? fieldAt(P.F, x, y) : null;
+        if (!g) { spawn(k, T, false); continue; }
+        const v = Math.max(-1.25, Math.min(1.25, -(TY[k] ? g[1] : g[0]) * 100 / (P.cap || cap))) * vmax;      // 선을 따라 내려가는 쪽(+/-), 급할수록 빠르게
+        PT[a + 4] = v; if (TY[k]) PT[a + 1] = q + v / pxm * dt; else PT[a] = p + v / pxm * dt;
+      }
+    };
+    const NB = 5, NA = 3, AL = [0.34, 0.66, 0.96];
+    const draw = (ctx, T) => {
+      if (!N) return;
+      const O = T.toS(0, 0), a1 = T.toS(c, -s), a2 = T.toS(s, c), px = a1[0] - O[0], py = a1[1] - O[1], qx = a2[0] - O[0], qy = a2[1] - O[1], pl = Math.hypot(px, py) || 1, ql = Math.hypot(qx, qy) || 1;
+      const B = Array.from({ length: NB * NA }, () => []), head = [];
+      for (let k = 0; k < N; k++) {
+        const a = k * 5, p = PT[a], q = PT[a + 1], sx = O[0] + p * px + q * qx, sy = O[1] + p * py + q * qy;
+        if (sx < -4 || sy < -4 || sx > T.w + 4 || sy > T.h + 4) { PT[a + 2] = PT[a + 3]; continue; }      // 화면 밖: 다음 걸음에 화면 안에서 다시 태어남
+        const v = PT[a + 4], av = Math.abs(v), tl = Math.min(16, av * 0.17) * (v < 0 ? -1 : 1), ux = TY[k] ? qx / ql : px / pl, uy = TY[k] ? qy / ql : py / pl;
+        const env = Math.sin(Math.PI * Math.min(1, PT[a + 2] / PT[a + 3])), ai = env > 0.66 ? 2 : env > 0.33 ? 1 : 0;
+        B[Math.min(NB - 1, (av / vmax * NB) | 0) * NA + ai].push(sx - ux * tl, sy - uy * tl, sx, sy); if (ai === 2) head.push(sx, sy);
+      }
+      ctx.lineCap = 'round'; ctx.lineWidth = o.lw || 3;
+      for (let b = 0; b < NB; b++) for (let ai = 0; ai < NA; ai++) {
+        const A = B[b * NA + ai]; if (!A.length) continue; ctx.beginPath();
+        for (let i = 0; i < A.length; i += 4) { ctx.moveTo(A[i], A[i + 1]); ctx.lineTo(A[i + 2], A[i + 3]); }
+        ctx.strokeStyle = 'rgba(' + slopeColor((b + 0.5) / NB) + ',' + AL[ai] + ')'; ctx.stroke();
+      }
+      if (head.length) { ctx.beginPath(); for (let i = 0; i < head.length; i += 2) { ctx.moveTo(head[i] + 1.3, head[i + 1]); ctx.arc(head[i], head[i + 1], 1.3, 0, Math.PI * 2); } ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill(); }
+    };
+    const sim = { kind: 'flow', step, draw, n: N, edges: nE, st, PT, TY, vmax, retarget: (np) => { parts = np; E = edgesOf(np); nE = E.length / 4; sim.edges = nE; } };      // 범위만 바꿔 끼우기(점은 그대로, 범위 밖 점은 다음 걸음에 다시 태어남)
+    return sim;
+  }
+  const FL = { cv: null, raf: 0, sim: null, kind: '', key: '', T: null, cap: 12, k: 1, last: 0, fps: 30, frames: 0, ms: 0, full: true, parts: null, clock: 0, margin: 24, o: null, maxA: 0, lag: 0, since: 0, cut: 0 };
+  // 겹침 캔버스 cv 를 바탕 캔버스 base 와 같은 자리·크기로 맞추고 움직이는 그림(흐름의 점 · 흘러가는 화살표)을 그린다. 화면에서 사라지면 스스로 멈춘다.
+  function flowStart(cv, base, H, T, sv, o) {
+    const kind = sv && (sv.mode === 'flow' || sv.mode === 'arrow') ? sv.mode : '';
+    if (!cv || typeof requestAnimationFrame === 'undefined' || !kind) { flowStop(); return null; }
+    o = o || {}; const parts = slopeParts(H, sv, o); if (!parts.length) { flowStop(); return null; }
+    const cap = capFor(H, sv, o, parts); partCaps(sv, parts, cap); let st = latStep(T, sv, o);
+    if (kind === 'arrow') {      // 화면이 움직일 때마다 화면 안 격자점만 다시 모은다(가벼움). 위상은 격자점마다 정해져 있어 이어진다.
+      let sim = arrowSim(parts, st, T, o); const maxA = Math.min(o.maxArrows || 1500, FL.maxA || 1e9);      // FL.maxA: 이 기기가 끊기지 않고 그릴 수 있었던 수(느리면 flowLoop 가 줄여 둔다)
+      for (let g = 0; g < 8 && sim.n + sim.flat > maxA; g++) { st = NICE.find((v) => v > st + 1e-9) || st * 1.5; sim = arrowSim(parts, st, T, o); }
+      FL.sim = sim; FL.key = 'arrow'; FL.margin = Math.max(24, sim.stPx + 6); FL.o = o; FL.since = 0; FL.lag = 0;
+    } else {
+      const key = parts.map((p) => p.F.key + '/' + p.M.key).join(';') + '|' + st;
+      if (FL.key !== key || !FL.sim || FL.sim.kind !== 'flow') {
+        const moved = FL.sim && FL.sim.kind === 'flow' && FL.sim.st === st && FL.parts && FL.parts.length === parts.length && parts.every((p, i) => p.M.circle && FL.parts[i].M.circle && p.kind === FL.parts[i].kind);
+        if (moved) FL.sim.retarget(parts); else FL.sim = flowSim(parts, st, o);
+        FL.key = key;
+      }
+      FL.margin = 24;
+    }
+    if (FL.cv && FL.cv !== cv) { const c0 = FL.cv.getContext('2d'); c0.setTransform(1, 0, 0, 1, 0, 0); c0.clearRect(0, 0, FL.cv.width, FL.cv.height); }
+    const k = Math.min(2, (typeof devicePixelRatio !== 'undefined' && devicePixelRatio) || 1), W = Math.round(T.w * k), Hh = Math.round(T.h * k);
+    if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; }
+    if (base) { cv.style.left = base.offsetLeft + 'px'; cv.style.top = base.offsetTop + 'px'; }
+    cv.style.width = T.w + 'px'; cv.style.height = T.h + 'px';
+    FL.cv = cv; FL.T = T; FL.k = k; FL.cap = cap; FL.parts = parts; FL.kind = kind; FL.full = true; if (o.fps) FL.fps = o.fps;
+    if (!FL.raf) { FL.last = 0; FL.raf = requestAnimationFrame(flowLoop); }
+    return FL.sim;
+  }
+  function flowStop() {
+    if (FL.raf && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(FL.raf); FL.raf = 0;
+    if (FL.cv) { const c0 = FL.cv.getContext('2d'); c0.setTransform(1, 0, 0, 1, 0, 0); c0.clearRect(0, 0, FL.cv.width, FL.cv.height); }
+    FL.cv = null; FL.sim = null; FL.key = ''; FL.kind = '';
+  }
+  function flowLoop(ts) {
+    FL.raf = 0; const cv = FL.cv;
+    if (!cv || !FL.sim || !cv.isConnected || cv.offsetParent === null) { flowStop(); return; }      // 화면이 바뀌어 안 보이면 멈춤
+    FL.raf = requestAnimationFrame(flowLoop);
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const dt = FL.last ? (ts - FL.last) / 1000 : 1 / FL.fps; if (dt < 1 / FL.fps - 0.004) return; FL.last = ts;
+    const t0 = now(), ctx = cv.getContext('2d'), T = FL.T, m = FL.margin; ctx.setTransform(FL.k, 0, 0, FL.k, 0, 0);
+    if (FL.full) { ctx.clearRect(0, 0, T.w, T.h); FL.full = false; }
+    else {      // 범위가 있는 화면 상자만 지운다
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      FL.parts.forEach((P) => { const F = P.F, b = P.M.bb; [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].forEach(([p, q]) => { const S = T.toS(p * F.c + q * F.s, -p * F.s + q * F.c); if (S[0] < x0) x0 = S[0]; if (S[0] > x1) x1 = S[0]; if (S[1] < y0) y0 = S[1]; if (S[1] > y1) y1 = S[1]; }); });
+      x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(T.w, x1 + m); y1 = Math.min(T.h, y1 + m); if (x1 > x0 && y1 > y0) ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
+    }
+    const d = Math.min(0.1, dt);
+    if (FL.kind === 'arrow') {
+      FL.clock += d; FL.sim.draw(ctx, FL.clock);
+      if (dt < 0.5) FL.lag = FL.lag ? FL.lag * 0.85 + dt * 0.15 : dt; FL.since++;
+      const cnt = FL.sim.n + FL.sim.flat;
+      if (FL.since > 14 && FL.lag > 1.7 / FL.fps && cnt > 120) {      // 기기가 못 따라오면(장면 간격이 목표의 1.7배 넘게 벌어지면) 화살표 수를 줄여 끊기지 않게 한다
+        FL.maxA = Math.max(100, Math.floor(cnt * 0.6)); let st = FL.sim.st, sim = FL.sim;
+        for (let g = 0; g < 8 && sim.n + sim.flat > FL.maxA; g++) { st = NICE.find((v) => v > st + 1e-9) || st * 1.5; sim = arrowSim(FL.parts, st, T, FL.o); }
+        FL.sim = sim; FL.margin = Math.max(24, sim.stPx + 6); FL.full = true; FL.since = 0; FL.lag = 0; FL.cut++;
+      }
+    } else { FL.sim.step(d, T, FL.cap); FL.sim.draw(ctx, T); }
+    FL.frames++; const ms = now() - t0; FL.ms = FL.frames < 3 ? ms : FL.ms * 0.9 + ms * 0.1;
+  }
+  root.CaddieDraw = { COL, frame, drawHole, drawGreen, relief, legend, rampColor, flag, ball, shot, label, poly, target, areas, trace,
+    slopeLayer, slopeLegend, slopeColor, flowStart, flowStop, slopeStat: () => SVS, flowStat: () => FL, _sv: { slopeParts, fieldAt, flowSim, arrowSim, arrowNodes, bandInfo, partCaps, capFor, latStep, eachNode } };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* 골프 캐디 — GPS 정밀 위치 v2 (목표: 빨리 잡고, 멈추면 바로 1~2m)
@@ -1563,6 +2163,7 @@ const ST = JSON.parse(localStorage.getItem(KEY) || 'null') || { app: 'sas-caddie
   date: LD(), t0: Date.now(), tee: 'white', greens: {}, pins: {}, shots: [], scores: {}, putts: {}, putt1: {}, slopes: {}, weather: null, track: [], hole: 0 };
 ST.tees = ST.tees || {}; ST.reg = ST.reg || {}; ST.gpick = ST.gpick || {}; ST.holeout = ST.holeout || {}; if (ST.voice == null) ST.voice = true;
 let pos = null, acc = null, ball = null, lie = 'tee', res = null, T = null;
+let PSEL = 0, PKEY = null, LSL = null, LAUTO = 'tee';      // 고른 공략 방법 순위 · 그 계산을 한 공 자리 · 직접 고른 경사 · 지도로 판단한 놓인 자리
 const save = () => { localStorage.setItem(KEY, JSON.stringify(ST)); try { localStorage.setItem('sascaddie_curkey_' + C.id, JSON.stringify({ k: KEY, t: Date.now() })); } catch (e) {} };
 const hk = (h) => (h.course || '') + '|' + h.num;
 const H0 = () => C.holes[ST.hole];
@@ -1573,6 +2174,10 @@ function HHof(h) { const g0 = ST.greens[hk(h)] || h.greens[0].key, pin = getPin(
   return E.prepHole(o, P ? 'A' : g0, pin ? [pin.lat, pin.lon] : null, DEM); }
 function HH() { return HHof(H0()); }
 const bag = E.bagOf(PROF.has ? PROF : null);
+const PLY = E.player({ hcp: PROF.hcp, hand: PROF.hand, miss: PROF.miss || [], years: PROF.years });      // 핸디캡·손잡이·구력·구질 → 흩어짐 계산
+const slUser = (b) => (LSL && b && LSL.h === ST.hole && Math.hypot(b[0] - LSL.at[0], b[1] - LSL.at[1]) < 3 ? { up: LSL.up, side: LSL.side, src: 'user' } : null);
+const planSel = () => (res && res.plans && res.plans.length ? res.plans[Math.min(PSEL, res.plans.length - 1)] : null);
+const resSel = () => { const pl = planSel(); return pl && res.ev && pl.c !== res.ev.best ? Object.assign({}, res, { ev: Object.assign({}, res.ev, { best: pl.c }) }) : res; };
 // 홀 항공사진(PC가 만든 코스 파일에 들어 있음, 앱 주소로 불러온 경우 IndexedDB)
 let PHOTOS = PACK.photos || null; const PHIMG = {};
 if (!PHOTOS && window.__idbGet) window.__idbGet('photos_' + C.id).then((p) => { PHOTOS = p || {}; if (Object.keys(PHOTOS).length) update(); }).catch(() => {});
@@ -1591,7 +2196,7 @@ function resetZoom() { VZ.z = 1; VZ.p = [0, 0]; }
 const toast = (t) => { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2600); };
 const m = (v) => (v == null || !isFinite(v) ? '-' : Math.round(v));
 
-function cond() { const w = ST.weather || {}; return E.conditions(w, C.meta, { firmness: (ST.over || {}).firm || w.firmness, windSpeed: (ST.over || {}).wind, windDir: (ST.over || {}).dir }); }
+function cond() { const w = ST.weather || {}; return E.conditions(w, C.meta, { firmness: (ST.over || {}).firm || w.firmness, windSpeed: (ST.over || {}).wind, windDir: (ST.over || {}).dir, rain: (ST.over || {}).rain, firmUser: !!(ST.over || {}).firm }); }
 const TEECOL = { black: ['블랙', '#111'], blue: ['블루', '#2f6bff'], white: ['화이트', '#fff'], gold: ['골드', '#e3b341'], red: ['레드', '#ff4d5e'] };
 function header() {
   const h = H0(), g = h.greens.find((x) => x.key === gk()) || h.greens[0];
@@ -1612,8 +2217,9 @@ function header() {
 }
 function lieOf(H, b) {
   const s = E.surfaceAt(H, b[0], b[1]), d = Math.hypot(b[0], b[1]);
+  LAUTO = Math.hypot(b[0] - H.tee[0], b[1] - H.tee[1]) < 12 ? 'tee' : s === 'sand' ? (d < 45 ? 'bunker_green' : 'bunker_fairway') : s === 'green' ? 'green' : s === 'fringe' ? 'fringe' : s === 'fairway' ? 'fairway' : s === 'trees' ? 'trees' : 'rough_light';
   if (lie && lie !== 'auto') return lie;
-  return Math.hypot(b[0] - H.tee[0], b[1] - H.tee[1]) < 12 ? 'tee' : s === 'sand' ? (d < 45 ? 'bunker_green' : 'bunker_fairway') : s === 'green' ? 'green' : s === 'fringe' ? 'fringe' : s === 'fairway' ? 'fairway' : s === 'trees' ? 'trees' : 'rough_light';
+  return LAUTO;
 }
 function update() {
   header();
@@ -1626,32 +2232,44 @@ function update() {
   $('#dPl').innerHTML = getPin(H0()) ? '핀까지' : '그린 중앙<span class="tag">홀컵 미지정</span>';
   const L = lieOf(H, b);
   const ux = -b[0] / (I.toPin || 1), uy = -b[1] / (I.toPin || 1);
-  const sl = L === 'tee' || L === 'green' || !DEM ? null : E.lieSlope(H, b[0], b[1], ux, uy);
-  res = L === 'green' ? { phase: 'putt', info: I } : E.advise(H, b[0], b[1], { lie: L, cond: cond(), bag, hcp: +PROF.hcp || 18, lefty: PROF.hand === 'L', miss: PROF.miss || [], slope: sl, stimp: C.meta.stimp_m, sand: C.meta.sand, n: 90 });
-  res.lie = L;
+  const sl = L === 'green' ? null : slUser(b) || (L === 'tee' || !DEM ? null : E.lieSlope(H, b[0], b[1], ux, uy, PROF.hand === 'L'));
+  if (!PKEY || PKEY.h !== ST.hole || PKEY.l !== L || Math.hypot(b[0] - PKEY.b[0], b[1] - PKEY.b[1]) > 3) PSEL = 0;      // 공 자리가 바뀌면 다시 1순위부터
+  PKEY = { h: ST.hole, l: L, b: b.slice() };
+  res = L === 'green' ? { phase: 'putt', info: I } : E.advise(H, b[0], b[1], { lie: L, cond: cond(), bag, hcp: PLY.hcp, lefty: PROF.hand === 'L', miss: PROF.miss || [], player: PLY, slope: sl, stimp: C.meta.stimp_m, sand: C.meta.sand, n: 90 });
+  res.lie = L; res.sl = sl;
   draw(H);
 }
 function card() {}
 let VIEW = null;
+// 경사 보기 설정(이 휴대폰에 기억): mode 끔·색·화살표·흐름, range 전체·공 주변 10m
+const SLV = (() => { let v = null; try { v = JSON.parse(localStorage.getItem('sascaddie_slopeview') || 'null'); } catch (e) { v = null; } return v && v.mode ? { mode: v.mode, range: v.range === 'ball' ? 'ball' : 'all' } : { mode: 'off', range: 'all' }; })();
 function draw(H) {
   const cv = $('#map'), w = window.innerWidth, hh = window.innerHeight;
   cv.width = w * devicePixelRatio; cv.height = hh * devicePixelRatio;
   const ctx = cv.getContext('2d'); ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   // 위(머리·거리) 150px, 아래(버튼) 150px 를 비우고 그 사이에 홀을 맞춘다
   const top = 190, bot = 170, ih = Math.max(200, hh - top - bot);
-  const T0 = D.frame(H, w, ih, { view: VIEW || (Math.hypot(ball[0], ball[1]) < 40 ? 'green' : 'ball'), ball, extra: [ball], zoom: VZ.z, pan: VZ.p });
+  const vw = VIEW || (Math.hypot(ball[0], ball[1]) < 40 ? 'green' : 'ball');
+  const T0 = D.frame(H, w, ih, { view: vw, ball, extra: [ball], zoom: VZ.z, pan: VZ.p });
   $('#bFit').hidden = VZ.z === 1 && !VZ.p[0] && !VZ.p[1];
-  T = { sc: T0.sc, ang: T0.ang, w, h: hh, toS: (x, y) => { const q = T0.toS(x, y); return [q[0], q[1] + top]; }, toW: (sx, sy) => T0.toW(sx, sy - top) };
+  T = { sc: T0.sc, ang: T0.ang, zoom: T0.zoom, w, h: hh, toS: (x, y) => { const q = T0.toS(x, y); return [q[0], q[1] + top]; }, toW: (sx, sy) => T0.toW(sx, sy - top) };
   const sl = ST.slopes[hk(H0())] || [], gz = sl.length ? E.greenZ(E.greenModel({ pts: sl })) : null;
-  if (res && res.phase === 'putt') D.drawGreen(ctx, H, T, { legend: false, ball, putt: res.putt, greenZ: gz, greenZsrc: gz ? '측정 ' + sl.length + '개' : '지형 자료' });
+  // 경사 보기(색 · 화살표 · 흐름): 그린을 잰 값이 있으면 그린은 그 값으로, 나머지는 지형 자료로
+  const putting = !!(res && res.phase === 'putt'), gsrc = gz ? '측정 ' + sl.length + '개' : undefined;
+  const sv = SLV.mode === 'off' ? null : { mode: SLV.mode, range: SLV.range === 'ball' ? 'ball' : 'all', r: 10, ball, capBy: vw === 'green' && gz ? 'green' : null };
+  if (putting) D.drawGreen(ctx, H, T, { legend: false, ball, putt: res.putt, greenZ: gz, greenZsrc: gz ? '측정 ' + sl.length + '개' : '지형 자료', slopeView: sv, slopeAnim: true });
   else { const tr = TG.res && (TG.res.rows.find((x) => x.club === TG.sel) || TG.res.best);
-    D.drawHole(ctx, H, T, { ball, rings: true, ringList: [50, 100, 150, 200], reliefCell: 5, greenZ: gz, legend: false, photo: photoOf(H0()), target: TG.p, targetSd: tr ? tr.sd : null }); }
+    D.drawHole(ctx, H, T, { ball, rings: true, ringList: [50, 100, 150, 200], reliefCell: 5, greenZ: gz, greenZsrc: gsrc, legend: false, photo: photoOf(H0()), target: TG.p, targetSd: tr ? tr.sd : null, slopeView: sv, slopeAnim: true }); }
+  const svInfo = sv ? Object.assign({}, D.slopeStat().last) : null;
   { const tp = tracePts(H0(), H); if (tp.length > 1 || (tp.length === 1 && Math.hypot(tp[0].p[0] - ball[0], tp[0].p[1] - ball[1]) > 3)) D.trace(ctx, T, tp, { small: true, dist: false }); }   // 이번 홀 공 위치(티샷→지금)
   // 화면 끝 파란 그늘(머리·버튼이 잘 보이게)
   const g1 = ctx.createLinearGradient(0, 0, 0, 190); g1.addColorStop(0, 'rgba(5,11,26,.85)'); g1.addColorStop(1, 'rgba(5,11,26,0)'); ctx.fillStyle = g1; ctx.fillRect(0, 0, w, 190);
   const g2 = ctx.createLinearGradient(0, hh - 200, 0, hh); g2.addColorStop(0, 'rgba(5,11,26,0)'); g2.addColorStop(1, 'rgba(5,11,26,.9)'); ctx.fillStyle = g2; ctx.fillRect(0, hh - 200, w, 200);
-  if (res && res.ev && BUB.length) { const b = res.ev.best, vx = b.aim[0] - ball[0], vy = b.aim[1] - ball[1], d = Math.hypot(vx, vy), ux = vx / d, uy = vy / d;
-    const land = [ball[0] + ux * b.carry - uy * b.lateral, ball[1] + uy * b.carry + ux * b.lateral]; D.shot(ctx, T, ball, b.aim, land, b.sd, 'rgb(56,225,255)'); }
+  if (res && res.ev && BUB.length) { const pl = planSel(), b = pl ? pl.c : res.ev.best, vx = b.aim[0] - ball[0], vy = b.aim[1] - ball[1], d = Math.hypot(vx, vy), ux = vx / d, uy = vy / d, lt = (b.lateral || 0) + (b.bias || 0);
+    const land = [ball[0] + ux * b.carry + uy * lt, ball[1] + uy * b.carry - ux * lt]; D.shot(ctx, T, ball, b.aim, land, b.sd, 'rgb(56,225,255)'); }      // 오른쪽(+) = (uy, -ux)
+  if (svInfo && !svInfo.none) D.slopeLegend(ctx, svInfo, 12, Math.max($('#acc').getBoundingClientRect().bottom + 8, $('#bFit').hidden ? 0 : 242), { compact: true, green: vw === 'green' });      // 경사 범례(왼쪽 위 위치 칩 아래, 한 줄)
+  SLV.info = svInfo;
+  if (sv && (sv.mode === 'flow' || sv.mode === 'arrow')) D.flowStart($('#flow'), null, H, T, sv, putting ? { only: 'green', greenZ: gz, greenZsrc: gsrc, maxN: 700, maxArrows: 650, fps: 24 } : { ball, greenZ: gz, greenZsrc: gsrc, maxN: 700, maxArrows: 650, fps: 24 }); else D.flowStop();      // 흐름의 점·흘러가는 화살표(겹침 캔버스)
   const a = $('#acc'); a.className = 'acc glass' + (SIM && !pos ? ' sim' : acc > 4 || (!pos && !SIM) ? ' bad' : ''); const gS = TR && !SIM ? TR.status() : null;
   a.textContent = SIM && !pos ? '시험 모드 · 지도를 눌러 공 위치' : GP.denied && !pos ? '위치 권한 꺼짐 · 눌러서 보기' : gS && gS.approx ? '대략 위치만 허용됨 · 눌러서 해결' : pos && acc ? `GPS ±${acc.toFixed(1)}m${gS && gS.still ? ' · 멈춤' : ''}${TR && TR.bias().n ? ' · 보정됨' : ''}` : GP.coarse ? `대략 ±${Math.round(GP.coarse.acc)}m · 정확한 위치 잡는 중` : 'GPS 찾는 중';
   placeBubs();
@@ -1805,13 +2423,13 @@ function adviceBubs() {
     return out;
   }
   if (R.ev) {
-    const bb = R.ev.best, club = E.CLUB[bb.club].ko;
-    if (R.phase === 'tee') { const A = E.teeAim(H, b[0], b[1], R);
-      if (A) out.push({ p: bb.aim, k: 'aim', t: A.title, s: `${club} 캐리 ${A.carry}m · ${A.sub}`, say: A.say }); }
-    if (R.phase !== 'tee') out.push({ p: bb.aim, k: 'aim', t: `${club} · 캐리 ${m(bb.carry)}m`, s: bb.off ? `핀에서 ${bb.off > 0 ? '왼쪽' : '오른쪽'} ${Math.abs(bb.off)}m 조준` : '핀 방향 조준',
-      say: `${club}로 캐리 ${m(bb.carry)}미터. ${bb.off ? `핀에서 ${bb.off > 0 ? '왼쪽' : '오른쪽'} ${Math.abs(bb.off)}미터를 보세요.` : '핀 방향을 보세요.'}` });
+    const pl = planSel(), bb = pl ? pl.c : R.ev.best, club = E.CLUB[bb.club].ko, rk = pl && R.plans.length > 1 ? `${pl.rank + 1}순위 ` : '', pre = pl && pl.rank > 0 ? `${pl.rank + 1}순위, ${pl.title}. ` : '';
+    if (R.phase === 'tee') { const A = E.teeAim(H, b[0], b[1], pl ? resSel() : R);
+      if (A) out.push({ p: bb.aim, k: 'aim', t: rk + A.title, s: `${club} 캐리 ${A.carry}m · ${A.sub}`, say: pre + A.say }); }
+    if (R.phase !== 'tee') out.push({ p: bb.aim, k: 'aim', t: `${rk}${club} · 캐리 ${m(bb.carry)}m`, s: pl ? pl.aimTxt : bb.off ? `핀에서 ${bb.off > 0 ? '왼쪽' : '오른쪽'} ${Math.abs(bb.off)}m 조준` : '핀 방향 조준',
+      say: pl ? pl.say : `${club}로 캐리 ${m(bb.carry)}미터. ${bb.off ? `핀에서 ${bb.off > 0 ? '왼쪽' : '오른쪽'} ${Math.abs(bb.off)}미터를 보세요.` : '핀 방향을 보세요.'}` });
     (I.hazards || []).filter((h) => h.reach < bb.carry + 25).slice(0, 2).forEach((h) => {
-      const off = h.side === 'left' ? -18 : h.side === 'right' ? 18 : 0, r = h.reach + 4;
+      const off = h.side === 'left' ? 18 : h.side === 'right' ? -18 : 0, r = h.reach + 4;      // (-uy, ux) = 왼쪽
       const nm = h.kind === 'water' ? '물' : '벙커';
       out.push({ p: [b[0] + ux * r - uy * off, b[1] + uy * r + ux * off], k: 'haz', t: `${SIDE[h.side]} ${nm} ${m(h.reach)}m`, s: `넘기려면 캐리 ${m(h.carry)}m`, say: `${SIDE[h.side]} ${nm}가 ${m(h.reach)}미터부터 있습니다. 넘기려면 ${m(h.carry)}미터.` });
     });
@@ -1972,8 +2590,8 @@ $('#next').onclick = () => goHole(1);
 function setTarget(p) {
   const H = HH(), L = res && res.lie && res.lie !== 'green' ? res.lie : 'fairway';
   const I = E.holeInfo(H, ball[0], ball[1]), ux = -ball[0] / (I.toPin || 1), uy = -ball[1] / (I.toPin || 1);
-  const sl = L === 'tee' || !DEM ? null : E.lieSlope(H, ball[0], ball[1], ux, uy);
-  TG.p = p; TG.sel = null; TG.res = E.evalTarget(H, ball[0], ball[1], p[0], p[1], { lie: L, cond: cond(), bag, hcp: +PROF.hcp || 18, lefty: PROF.hand === 'L', slope: sl, n: 120 });
+  const sl = slUser(ball) || (L === 'tee' || !DEM ? null : E.lieSlope(H, ball[0], ball[1], ux, uy, PROF.hand === 'L'));
+  TG.p = p; TG.sel = null; TG.res = E.evalTarget(H, ball[0], ball[1], p[0], p[1], { lie: L, cond: cond(), bag, hcp: PLY.hcp, lefty: PROF.hand === 'L', slope: sl, player: PLY, n: 120 });
   draw(H); tgSheet();
 }
 function tgSheet() {
@@ -1994,7 +2612,78 @@ function tgSheet() {
     if (!TG.sel) say([{ t: '', say: `목표 ${Math.round(X.dist)}미터. ${nm(o.club)} 추천, 페어웨이 ${pc(o.p.fairway + (o.p.green || 0))}퍼센트, 벙커 ${pc(o.p.sand)}, 해저드 ${pc((o.p.water || 0) + (o.p.hazard || 0))}, 오비 ${pc(o.p.ob)}퍼센트입니다.` }]); }
   TG.on = false; $('#bTgt').classList.remove('on');
 }
+// ---- 공략 방법(우선순위) · 공 놓인 자리 · 오늘 조건: 오른쪽 '공략' 단추
+const P_LIES = ['tee', 'fairway', 'rough_light', 'rough_heavy', 'bunker_fairway', 'bunker_green', 'trees', 'divot', 'hardpan', 'fringe'];
+const P_UPS = [[-6, '내리막 많이'], [-3, '내리막'], [0, '평지'], [3, '오르막'], [6, '오르막 많이']], P_SDS = [[-6, '발보다 많이 낮음'], [-3, '발보다 낮음'], [0, '평지'], [3, '발보다 높음'], [6, '발보다 많이 높음']];
+const pBucket = (v) => (v == null || !isFinite(v) ? 0 : v <= -4.5 ? -6 : v <= -1.5 ? -3 : v < 1.5 ? 0 : v < 4.5 ? 3 : 6);
+function planSheet(keep) {
+  if (!res) return;
+  const R = res, P = R.plans || [], sel = Math.min(PSEL, Math.max(0, P.length - 1)), S = P[sel], pc = (v) => Math.round((v || 0) * 100) + '%', tee = R.phase === 'tee', putt = R.phase === 'putt';
+  const sl = R.sl || { up: 0, side: 0 }, lname = (k) => (E.LIE[k] ? E.LIE[k].ko.replace('(프린지)', '') : k), o = ST.over || {}, c = cond(), st0 = keep ? $('#sheet').scrollTop : 0;
+  const FK = { normal: '보통', firm: '단단', soft: '무름', wet: '젖음', frozen: '언 땅' }, MK = { slice: '슬라이스', hook: '훅', push: '푸시', pull: '당겨 침', fat: '뒤땅', thin: '얇게 맞음', top: '탑볼', inconsistent: '들쭉날쭉' };
+  const ms = (PLY.miss || []).filter((k) => MK[k]).map((k) => MK[k]);
+  const card = (q) => `<button class="plan ${q.rank === sel ? 'on' : ''}" data-i="${q.rank}"><span class="rk">${q.rank + 1}</span><span class="tt"><b>${esc0(q.title)}</b><small>${esc0(q.clubKo)} · ${esc0(q.aimTxt)}</small></span><span class="ex"><b>${q.exp.toFixed(2)}</b><small>기대 타수</small></span>
+    <span class="st">${q.goGreen ? '그린 ' + pc(q.greenP) : '페어웨이 ' + pc(q.fairP)} · 벌타 ${pc(q.pen)} · 벙커 ${pc(q.p.sand)}${q.goGreen && q.greenP >= 0.5 ? '' : ' · 남는 거리 ' + Math.round(q.leave) + 'm'}</span><span class="wy">${esc0(q.why.join(' '))}</span></button>`;
+  const li = (t, w) => `<li${w ? ' class="w"' : ''}>${esc0(t)}</li>`;
+  sheet(`<h3>${putt ? '그린 위' : tee ? '티샷 공략 방법' : '홀까지 공략 방법'} <small class="note">${Math.round(R.info.toPin)}m${P.length ? ' · 우선순위' : ''}</small></h3>
+   ${R.tee ? `<div class="pfx"><b>${esc0(R.tee.effect)}</b><small>${esc0(R.tee.parts.concat(R.tee.runTxt ? [R.tee.runTxt] : []).join(' · ') || '오늘 조건의 영향이 거의 없습니다')}</small></div>` : ''}
+   ${P.length ? `<div class="plist">${P.map(card).join('')}</div>
+   <ul class="phow">${S.how.map((t) => li(t)).join('')}${S.next ? li(S.next.text) : ''}${R.tee ? R.tee.lines.map((t) => li(t)).join('') : ''}${(R.slopeNotes || []).map((t) => li(t, 1)).join('')}${(E.LIE[R.lie] || {}).note ? li(E.LIE[R.lie].note, 1) : ''}</ul>
+   <button class="p big" id="plGo">${sel + 1}순위를 지도에서 보기</button>`
+    : `<p class="note">${putt ? '그린 위입니다. 아래 샷 단추를 누르면 퍼팅 안내가 나옵니다.' : R.short ? '그린 주변입니다. 아래 샷 단추를 누르면 어프로치 방법을 안내합니다.' : '추천할 샷을 찾지 못했습니다.'}</p>`}
+   <h4>공 놓인 자리 <small>${lie === 'auto' ? '지도에서 자동 판단: ' + lname(LAUTO) : '직접 고름'}</small></h4>
+   <div class="chips" id="plLie"><button data-k="auto" class="${lie === 'auto' ? 'on' : ''}">자동</button>${P_LIES.map((k) => `<button data-k="${k}" class="${lie !== 'auto' && R.lie === k ? 'on' : ''}${k === LAUTO ? ' auto' : ''}">${lname(k)}</button>`).join('')}</div>
+   <div class="prow"><small>앞뒤</small><div class="chips" id="plUp">${P_UPS.map(([v, t]) => `<button data-v="${v}" class="${pBucket(sl.up) === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+   <div class="prow"><small>좌우</small><div class="chips" id="plSd">${P_SDS.map(([v, t]) => `<button data-v="${v}" class="${pBucket(sl.side) === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+   <p class="note">${slUser(ball) ? '경사를 직접 골랐습니다. <a id="plSlAuto" style="color:var(--acc2);text-decoration:underline">자동으로 되돌리기</a>' : R.lie === 'tee' ? '티잉 구역은 평지로 봅니다.' : DEM ? '경사는 지형 자료로 자동 판단했습니다. 다르면 눌러서 바꾸세요.' : '지형 자료가 없어 평지로 봅니다. 경사가 있으면 골라 주세요.'}</p>
+   <h4>오늘 조건 <small>땅 ${FK[c.firmness] || '-'}${c.rain ? ' · 비 오는 중' : ''}</small></h4>
+   <div class="prow"><small>땅</small><div class="chips" id="plFirm">${[['', '자동'], ['normal', '보통'], ['firm', '단단'], ['soft', '무름'], ['wet', '젖음'], ['frozen', '언 땅']].map(([v, t]) => `<button data-v="${v}" class="${(o.firm || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+   <div class="prow"><small>비</small><div class="chips" id="plRain">${[['', '자동'], ['1', '오는 중'], ['0', '안 옴']].map(([v, t]) => `<button data-v="${v}" class="${(o.rain == null ? '' : o.rain ? '1' : '0') === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+   <p class="note">바람·기온은 메뉴의 '오늘 날씨'에서 받거나 직접 넣습니다.</p>
+   <p class="note">계산에 넣은 내 정보: 핸디캡 ${PLY.hcp}${PROF.has ? '' : '(기본값)'} · ${PLY.lefty ? '왼손' : '오른손'}잡이 · 구력 ${PLY.years != null ? PLY.years + '년' : '모름'} · 구질 ${ms.length ? ms.join(', ') : '적은 것 없음'} · 클럽 거리 ${PROF.has && (PROF.clubs || []).length ? '내 거리' : '평균값'}. PC '골퍼 정보'에서 고친 뒤 앱을 다시 올리면 바뀝니다.</p>
+   <details class="more"><summary>이렇게 판단하는 근거</summary><ul class="note" style="padding-left:18px;line-height:1.6">
+    <li>1순위는 기대 타수가 가장 낮은 길입니다. 내 클럽 거리와 핸디캡·구력·구질에 맞춘 흩어짐으로 클럽·조준점마다 여러 번 쳐 보고, 떨어진 자리에서 홀아웃까지의 타수를 더합니다.</li>
+    <li>티샷은 드라이버가 기본이고, 낙하 지점 좌우의 벌타 구역이 약 60m보다 좁을 때만 짧은 클럽을 다시 봅니다(DECADE 코스 공략 기준).</li>
+    <li>그린은 핀이 그린 끝에서 남은 거리의 5%보다 가까우면 그만큼 안쪽을 봅니다(USGA 주니어 교육 자료).</li>
+    <li>아마추어는 그린을 놓칠 때 대부분 짧습니다(Shot Scope 자료). 끊어 갈 때는 가까울수록 유리합니다(Arccos 자료).</li>
+    <li>비가 오면 젖은 공·페이스로 긴 클럽일수록 거리가 줄어드는 것을 넣습니다.</li>
+    <li>현장 캐디·코스 표지와 다르면 현장을 따르세요.</li></ul></details>`, () => {
+    const all = (q, f) => document.querySelectorAll('#sheet ' + q).forEach(f);
+    const again = () => { PSEL = 0; clearBubs(); update(); planSheet(true); };
+    all('.plan', (b) => b.onclick = () => { PSEL = +b.dataset.i; draw(HH()); planSheet(true); });
+    if ($('#plGo')) $('#plGo').onclick = () => { close(); VIEW = null; showBubs(adviceBubs()); draw(HH()); };
+    all('#plLie button', (b) => b.onclick = () => { lie = b.dataset.k; again(); });
+    const setSl = (up, side) => { const cur = res.sl || { up: 0, side: 0 }; LSL = { up: up != null ? up : +cur.up || 0, side: side != null ? side : +cur.side || 0, at: ball.slice(), h: ST.hole }; again(); };
+    all('#plUp button', (b) => b.onclick = () => setSl(+b.dataset.v, null));
+    all('#plSd button', (b) => b.onclick = () => setSl(null, +b.dataset.v));
+    if ($('#plSlAuto')) $('#plSlAuto').onclick = () => { LSL = null; again(); };
+    all('#plFirm button', (b) => b.onclick = () => { ST.over = Object.assign({}, ST.over, { firm: b.dataset.v || undefined }); save(); again(); });
+    all('#plRain button', (b) => b.onclick = () => { ST.over = Object.assign({}, ST.over, { rain: b.dataset.v === '' ? undefined : b.dataset.v === '1' }); save(); again(); });
+  });
+  if (keep) $('#sheet').scrollTop = st0;
+}
+$('#bPlan').onclick = () => planSheet();
 $('#bTgt').onclick = () => { if (TG.res && !TG.on) { tgSheet(); return; } TG.on = !TG.on; $('#bTgt').classList.toggle('on', TG.on); if (TG.on) toast('지도에서 공을 보내고 싶은 곳을 누르세요.'); };
+// 경사 보기 고르기
+function svSheet() {
+  const M = [['off', '끔'], ['color', '색'], ['arrow', '화살표'], ['flow', '흐름']];
+  const note = () => { const i = SLV.info; return SLV.mode === 'off' ? '' : !i || i.none ? '이 홀은 높이 자료가 없어 경사를 그릴 수 없습니다.' : i.src.join(' · ') + (i.mode === 'color' && i.bandOnly && i.band ? (i.band.flat ? ' · 평탄(높낮이 차이 없음)' : ' · 낮은 곳 보라 → 높은 곳 분홍 · 띠 간격 ' + (Math.round(i.band.iv * 1000) / 10) + 'cm') : ' · 눈금 0~' + i.cap + '%' + (i.gcap ? '(그린 0~' + i.gcap + '%)' : '')) + (i.rough ? ' · 이 홀은 지형 자료가 거칠어 값이 실제보다 크게 나옵니다(방향 위주로 보세요)' : ''); };
+  sheet(`<h3>경사 보기 <small class="note">페어웨이 · 그린</small></h3>
+   <div class="seg" id="svM">${M.map(([k, t]) => `<button data-m="${k}" class="${SLV.mode === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+   <div class="seg" id="svR"><button data-r="all" class="${SLV.range === 'ball' ? '' : 'on'}">전체</button><button data-r="ball" class="${SLV.range === 'ball' ? 'on' : ''}">공 주변 10m</button></div>
+   <p class="note"><b>색</b> 페어웨이는 기울기가 클수록 보라 → 파랑 → 초록 → 노랑 → 분홍, 그린은 높낮이를 촘촘한 띠로(낮은 곳 보라 → 높은 곳 분홍, 띠가 촘촘할수록 급함)<br><b>화살표</b> 내려가는 쪽으로 흘러가고, 길고 빠를수록 급합니다<br><b>흐름</b> 격자 위의 점이 내려가는 쪽으로 흐르고, 급할수록 빠릅니다<br>화살표와 흐름은 계속 움직여 배터리를 조금 더 씁니다. 지도를 확대하면 더 촘촘하게 보입니다.</p>
+   <p class="note" id="svSrc"></p>
+   <p class="note">페어웨이는 30m급 지형 자료라 큰 기울기만 대략 보입니다. 그린은 옆의 그린 경사 재기로 잰 값이 있으면 그 값으로 그립니다.</p>
+   <div class="row"><button class="p grow" id="svOk">닫기</button></div>`, () => {
+    const upd = () => { try { localStorage.setItem('sascaddie_slopeview', JSON.stringify({ mode: SLV.mode, range: SLV.range })); } catch (e) { /* 저장 못 해도 화면은 그대로 */ }
+      $('#bSV').classList.toggle('on', SLV.mode !== 'off'); draw(HH()); $('#svSrc').textContent = note();
+      document.querySelectorAll('#svM button').forEach((b) => b.classList.toggle('on', b.dataset.m === SLV.mode)); document.querySelectorAll('#svR button').forEach((b) => b.classList.toggle('on', b.dataset.r === SLV.range)); };
+    document.querySelectorAll('#svM button').forEach((b) => b.onclick = () => { SLV.mode = b.dataset.m; upd(); });
+    document.querySelectorAll('#svR button').forEach((b) => b.onclick = () => { SLV.range = b.dataset.r; upd(); });
+    $('#svOk').onclick = close; $('#svSrc').textContent = note();
+  });
+}
+$('#bSV').onclick = svSheet; $('#bSV').classList.toggle('on', SLV.mode !== 'off');
 // 3D 보기(앱 주소로 열었을 때: three.js 를 같은 폴더에서 불러옴)
 let M3 = null;
 $('#b3d').onclick = async () => {
@@ -2002,7 +2691,7 @@ $('#b3d').onclick = async () => {
   try {
     if (!M3) { try { M3 = await import('./caddie3d.js'); } catch (e1) { M3 = await import('/caddie3d.js'); } }
     const ph = photoOf(H0()); if (ph && !ph.im.complete) await new Promise((ok) => { ph.im.addEventListener('load', ok, { once: true }); ph.im.addEventListener('error', ok, { once: true }); });
-    M3.render($('#v3c'), HH(), { ex: 2, ball, res: res && res.ev ? res : null, cond: cond(), bag, photo: ph && ph.im.naturalWidth ? ph : null, h: window.innerHeight, texW: 1024, pr: 1.5 });
+    M3.render($('#v3c'), HH(), { ex: 2, ball, res: res && res.ev ? resSel() : null, cond: cond(), bag, photo: ph && ph.im.naturalWidth ? ph : null, h: window.innerHeight, texW: 1024, pr: 1.5, slopeView: SLV.mode === 'off' ? null : { mode: SLV.mode, range: SLV.range === 'ball' ? 'ball' : 'all', r: 10, ball } });
   } catch (e) { ov.classList.remove('on'); toast('3D 화면을 열지 못했습니다(앱 주소로 열었을 때 됩니다): ' + e.message); }
 };
 $('#v3x').onclick = () => { $('#v3').classList.remove('on'); M3 && M3.stop && M3.stop(); };
@@ -2079,6 +2768,7 @@ $('#bGo').onclick = async () => {
     VIEW = 'green'; draw(H);
   } else VIEW = null;
   showBubs(adviceBubs()); draw(HH());
+  try { if (res.plans && res.plans.length > 1 && !sessionStorage.getItem('sascaddie_planhint')) { sessionStorage.setItem('sascaddie_planhint', '1'); setTimeout(() => toast("다른 공략 방법은 오른쪽 '공략' 단추에서 고릅니다."), 900); } } catch (e) {}
   // 샷 자동 기록(추천 클럽, 📝에서 고치기)
   const H = HH(), ll = pos || E.unenu(ball[0], ball[1], H.ref[0], H.ref[1]);
   ST.shots.push({ h: hk(H0()), n: ST.shots.filter((x) => x.h === hk(H0())).length + 1, t: Date.now() / 1000 | 0, lat: +ll[0].toFixed(7), lon: +ll[1].toFixed(7), acc: acc ? +acc.toFixed(1) : null, lie: res.lie, club: res.ev ? res.ev.best.club : null, penalty: 0, sim: !pos, auto: true });
@@ -2414,7 +3104,7 @@ $('#bMenu').onclick = () => {
    <h3 style="margin-top:16px">라운드</h3><table class="tab"><tr><th>홀</th><th>파</th><th>타</th><th>퍼트</th><th>샷 기록</th></tr>${C.holes.map((h, i) => `<tr data-tr="${i}" class="${i === ST.hole ? 'on' : ''}"><td>${h.num}</td><td>${h.par || ''}</td><td>${ST.scores[hk(h)] ?? ''}</td><td>${ST.putts[hk(h)] ?? ''}</td><td>${ST.shots.filter((s) => s.h === hk(h)).length || ''}</td></tr>`).join('')}</table>
    <p class="note">홀을 누르면 그 홀의 공 위치 기록(홀 사진 위)을 봅니다.</p>
    <div class="row" style="margin-top:10px"><button class="p grow" id="exp">💾 라운드 저장</button><button id="newR">새 라운드</button></div>
-   <p class="note">저장 파일 이름: <b>${esc0(roundName().file)}</b><br>${DRV() ? '☁ 구글 드라이브 바로 저장 <b>연결됨</b> — 누르면 PC에서 정한 폴더에 바로 들어갑니다.' : '☁ 드라이브 바로 저장이 아직 연결되지 않아 공유 창(Drive 선택)으로 저장합니다. PC 골프 캐디 → 휴대폰 앱에서 한 번 연결하면 누르는 즉시 지정 폴더에 저장됩니다.'}${ST.saved && ST.saved.drive ? ' · 마지막 드라이브 저장 ' + new Date(ST.saved.drive).toTimeString().slice(0, 5) : ''}${ST.saved && ST.saved.pending ? ' · <b>올리기 대기 중</b>' : ''}${PACK.drive ? ` <a href="${PACK.drive}" target="_blank" rel="noopener" style="color:#7cc4ff">드라이브 폴더 열기</a>` : ''}</p>
+   <p class="note">저장 파일 이름: <b>${esc0(roundName().file)}</b><br>${DRV() ? '☁ 구글 드라이브 바로 저장 <b>연결됨</b> — 누르면 PC에서 정한 폴더에 바로 들어갑니다.' : '☁ 드라이브 바로 저장이 아직 연결되지 않아 공유 창(Drive 선택)으로 저장합니다. PC 왼쪽 메뉴 <b>휴대폰 골프 앱</b>에서 한 번 연결하면 누르는 즉시 지정 폴더에 저장됩니다.'}${ST.saved && ST.saved.drive ? ' · 마지막 드라이브 저장 ' + new Date(ST.saved.drive).toTimeString().slice(0, 5) : ''}${ST.saved && ST.saved.pending ? ' · <b>올리기 대기 중</b>' : ''}${PACK.drive ? ` <a href="${PACK.drive}" target="_blank" rel="noopener" style="color:#7cc4ff">드라이브 폴더 열기</a>` : ''}</p>
    <div class="row"><button class="grow" id="drvSet">☁ 드라이브 바로 저장 ${DRV() ? '설정' : '연결'}</button><label><input type="checkbox" id="svImg" ${ST.saveImg === false ? '' : 'checked'}> 홀 그림도 넣기</label></div>
    <div class="row"><label class="grow">숲 경계 밖은 <select id="frule">${[['hazard', '페널티 구역(1벌타)'], ['ob', 'OB'], ['trees', '그냥 숲']].map(([v, t]) => `<option value="${v}" ${(ST.forest || (C.meta || {}).forest_rule || 'hazard') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
    <div class="row"><button class="grow" id="phT">항공사진 바탕 ${ST.photo === false ? '켜기' : '끄기'}</button></div>
@@ -2424,7 +3114,7 @@ $('#bMenu').onclick = () => {
     $('#vDiag').onclick = voiceSheet; $('#gDiag').onclick = accSheet;
     $('#mAuto').onchange = (e) => { ST.autoHole = e.target.checked; save(); toast(e.target.checked ? 'GPS 자동 홀 넘김 켬' : 'GPS 자동 홀 넘김 끔'); };
     $('#wGet').onclick = getWeather;
-    $('#oSave').onclick = () => { const v = (x) => (x === '' ? undefined : +x); ST.over = { wind: v($('#ow').value), dir: v($('#od').value), stimp: v($('#os').value) }; save(); close(); update(); };
+    $('#oSave').onclick = () => { const v = (x) => (x === '' ? undefined : +x); ST.over = Object.assign({}, ST.over, { wind: v($('#ow').value), dir: v($('#od').value), stimp: v($('#os').value) }); save(); close(); update(); };
     $('#exp').onclick = () => saveRound(); $('#drvSet').onclick = driveSheet; $('#svImg').onchange = (e) => { ST.saveImg = e.target.checked; save(); };
     document.querySelectorAll('#sheet [data-tr]').forEach((r) => r.onclick = () => traceSheet(+r.dataset.tr));
     if ($('#frule')) $('#frule').onchange = (e) => { ST.forest = e.target.value; save(); update(); };
@@ -2439,7 +3129,7 @@ async function getWeather() {
     const d = await (await fetch('https://api.open-meteo.com/v1/forecast?' + q)).json(), c = d.current || {};
     const rain = (d.hourly && d.hourly.precipitation || []).slice(0, 48 + new Date().getHours()).slice(-48).reduce((a, v) => a + (v || 0), 0);
     const t = c.temperature_2m;
-    ST.weather = { temp: t, rh: c.relative_humidity_2m, pressure: c.surface_pressure, wind: c.wind_speed_10m, dir: c.wind_direction_10m, gust: c.wind_gusts_10m, rain48: +rain.toFixed(1),
+    ST.weather = { temp: t, rh: c.relative_humidity_2m, pressure: c.surface_pressure, wind: c.wind_speed_10m, dir: c.wind_direction_10m, gust: c.wind_gusts_10m, rain_now: c.precipitation, rain48: +rain.toFixed(1),
       firmness: t <= 0 ? 'frozen' : rain >= 10 ? 'wet' : rain >= 3 ? 'soft' : 'normal', src: 'Open-Meteo', time: c.time };
     save(); close(); update(); toast('날씨를 받았습니다.');
   } catch (e) { toast('날씨를 받지 못했습니다(인터넷 확인). 바람을 직접 넣어도 됩니다.'); }
@@ -2491,7 +3181,7 @@ async function saveRound() {
     $('#svShare').onclick = () => shareFile(P.N.file, P.text);
     $('#svDown').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([P.text], { type: 'application/json' })); a.download = P.N.file; document.body.appendChild(a); a.click(); a.remove(); };
     if ($('#svRetry')) $('#svRetry').onclick = () => { close(); saveRound(); }; if ($('#svLink')) $('#svLink').onclick = driveSheet; };
-  if (!d) { msg(`준비됐습니다 · ${Math.max(1, Math.round(P.text.length / 1024))}KB. 아래 단추로 저장하세요.`); manual('드라이브 바로 저장이 아직 연결되지 않았습니다(PC 골프 캐디 → 휴대폰 앱에서 한 번 연결). '); return; }
+  if (!d) { msg(`준비됐습니다 · ${Math.max(1, Math.round(P.text.length / 1024))}KB. 아래 단추로 저장하세요.`); manual('드라이브 바로 저장이 아직 연결되지 않았습니다(PC 왼쪽 메뉴의 휴대폰 골프 앱에서 한 번 연결). '); return; }
   if (!navigator.onLine) { ST.saved.pending = true; save(); msg('인터넷이 없어 휴대폰에만 저장했습니다. 연결되면 자동으로 드라이브에 올립니다.'); manual(''); return; }
   msg('구글 드라이브 지정 폴더에 올리는 중…');
   try { const j = await drivePost(d, { name: P.N.file, text: P.text });
@@ -2508,7 +3198,7 @@ window.addEventListener('online', () => setTimeout(drivePending, 3000)); setTime
 function driveSheet() {
   const d = DRV();
   sheet(`<h3>☁ 드라이브 바로 저장 <small class="note">${d ? '연결됨' : '연결 안 됨'}</small></h3>
-    <p class="note">PC 골프 캐디 → 휴대폰 앱 → <b>라운드 바로 저장 연결</b>에서 만든 <b>연결 코드</b>(또는 연결 주소)를 한 번 넣으면, '라운드 저장'을 누르는 즉시 PC에서 정한 구글 드라이브 폴더에 파일이 들어갑니다. 코드는 이 휴대폰 안에만 보관합니다.</p>
+    <p class="note">PC 왼쪽 메뉴 <b>휴대폰 골프 앱</b> → <b>라운드 바로 저장 연결</b>에서 만든 <b>연결 코드</b>(또는 연결 주소)를 한 번 넣으면, '라운드 저장'을 누르는 즉시 PC에서 정한 구글 드라이브 폴더에 파일이 들어갑니다. 코드는 이 휴대폰 안에만 보관합니다.</p>
     <textarea id="dvCode" rows="3" style="width:100%;border-radius:12px;padding:8px;font-size:13px" placeholder="연결 코드 붙여넣기">${''}</textarea>
     <div class="row" style="margin-top:8px"><button class="p grow" id="dvSave">연결하고 시험</button>${d ? '<button class="grow" id="dvTest">연결 시험</button><button id="dvOff">끊기</button>' : ''}</div>
     <p class="note" id="dvMsg">${d ? '지금 연결돼 있습니다.' : '연결하지 않아도 공유 창으로 저장할 수 있습니다.'}</p>`, () => {
@@ -2524,7 +3214,7 @@ try { speechSynthesis.onvoiceschanged = () => { KO = null; }; } catch (e) {}
 if (!ST.weather && navigator.onLine) getWeather();
 if (window.__driveNew) setTimeout(() => toast('구글 드라이브 바로 저장을 연결했습니다. 메뉴 > 드라이브 바로 저장에서 시험할 수 있습니다.'), 1200);
 update();
-window.__caddieTest = { showBubs, VO, traceSheet, tracePts, roundName, roundPayload, saveRound, setBall(b) { ball = b; update(); }, simPos(la, lo, ac) { pos = [la, lo]; acc = ac || 3; window.__lastPos = pos; autoHole(); update(); return ST.hole; }, st: () => ST, screenOf(lat, lon) { const H = HH(), q = E.enu(lat, lon, H.ref[0], H.ref[1]), r = $('#map').getBoundingClientRect(), s = T.toS(q[0], q[1]); return [r.left + s[0], r.top + s[1]]; }, TR, state() { return { fixMode: !!fixMode, pos, acc, pins: ST.pins, bias: TR && TR.bias() }; } };   // 시험용
+window.__caddieTest = { showBubs, VO, traceSheet, tracePts, roundName, roundPayload, saveRound, setBall(b) { ball = b; update(); }, simPos(la, lo, ac) { pos = [la, lo]; acc = ac || 3; window.__lastPos = pos; autoHole(); update(); return ST.hole; }, st: () => ST, screenOf(lat, lon) { const H = HH(), q = E.enu(lat, lon, H.ref[0], H.ref[1]), r = $('#map').getBoundingClientRect(), s = T.toS(q[0], q[1]); return [r.left + s[0], r.top + s[1]]; }, TR, state() { return { fixMode: !!fixMode, pos, acc, pins: ST.pins, bias: TR && TR.bias() }; }, HH, goHole, slv: () => SLV, res: () => res, plan: () => ({ sel: PSEL, lie, auto: LAUTO, sl: LSL, ply: PLY }), setLie(k) { lie = k; update(); }, planSheet, adviceBubs };   // 시험용
 }
 </script>
 </body>
