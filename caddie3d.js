@@ -12,7 +12,7 @@ function texCanvas(H, x0, x1, y0, y1, o) {
   const k = c.height / Hh;
   const T = { toS: (x, y) => [(x - x0) * sc, (y1 - y) * sc * k], toW: (sx, sy) => [sx / sc + x0, y1 - sy / (sc * k)], sc: sc, w: W, h: c.height };
   const ctx = c.getContext('2d');
-  CD.drawHole(ctx, H, T, { rings: false, reliefCell: 8, reliefLines: 26, reliefAlpha: 0.6, legend: false, photo: o.photo });
+  CD.drawHole(ctx, H, T, { rings: false, reliefCell: 8, reliefLines: 26, reliefAlpha: 0.6, legend: false, photo: o.photo, slopeView: o.slopeView || null, slopeStill: true, slopeSpacing: 64 });      // 경사 보기: 3D 바닥에는 멈춘 그림(흐름은 격자+화살표)
   if (o.trace && o.trace.length && CD.trace) {          // 라운드 기록: 공 위치·이동 선을 바닥 그림에도(가로세로 비율 k 보정)
     ctx.save(); ctx.scale(1, k); const T2 = Object.assign({}, T, { toS: (x, y) => [(x - x0) * sc, (y1 - y) * sc] });
     CD.trace(ctx, T2, o.trace, { r: Math.max(12, 2.2 * sc), font: Math.max(13, 2.4 * sc), dist: false }); ctx.restore();
