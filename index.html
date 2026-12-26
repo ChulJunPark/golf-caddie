@@ -2094,6 +2094,7 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     const L = lib().map((x) => Object.assign({ km: km(here, x.center) }, x)).sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9) || a.name.localeCompare(b.name));
     box.innerHTML = `<div class="libin"><div class="libhd"><h2>⛳ 골프장 고르기</h2>${canClose ? '<button id="libX" aria-label="닫기">✕</button>' : ''}</div>
       ${msg ? `<p class="libmsg">${esc(msg)}</p>` : ''}
+      ${location.protocol.startsWith('http') ? '<a class="p libfile" href="swing/" style="text-decoration:none">🏌️ 스윙 레슨 열기</a>' : ''}
       <h4>휴대폰에 저장된 골프장 <small>${L.length}곳</small></h4>
       <div class="liblist">${L.map((x) => `<div class="librow ${x.id === cur ? 'cur' : ''}"><div class="grow"><b>${esc(x.name)}</b><small>${x.holes}홀${x.km != null ? ' · ' + (x.km < 1 ? '여기' : x.km.toFixed(0) + 'km') : ''}${x.photos ? ' · 항공사진' : ''}${x.made ? ' · ' + esc(x.made.slice(0, 10)) : ''}</small></div>
         ${x.id === cur ? '<span class="libnow">쓰는 중</span>' : `<button class="p" data-use="${esc(x.id)}">열기</button>`}<button class="ghost" data-del="${esc(x.id)}" aria-label="지우기">✕</button></div>`).join('') || '<p class="note">아직 없습니다. 아래에서 받아 주세요.</p>'}</div>
@@ -3095,7 +3096,7 @@ $('#bMenu').onclick = () => {
   sheet(`<h3>메뉴 <small class="note">${esc0(C.name)} · ${H0().num}번 홀</small></h3>
    <div class="row"><button class="p grow" id="mDone">✓ 홀 마침·점수</button><button class="grow" id="mPrev">전 홀 기록</button></div>
    <div class="row" style="margin-top:6px"><button class="grow" id="mReset">이 홀 설정 초기화</button><button class="grow" id="mEnd">🏁 라운드 결과</button></div>
-   ${SITE ? '<div class="row" style="margin-top:6px"><button class="grow" id="chC">⛳ 골프장 바꾸기</button></div>' : ''}
+   ${SITE ? '<div class="row" style="margin-top:6px"><button class="grow" id="chC">⛳ 골프장 바꾸기</button>' + (location.protocol.startsWith('http') ? '<button class="grow" id="swL">🏌️ 스윙 레슨</button>' : '') + '</div>' : ''}
    <div class="row" style="margin-top:6px"><button class="grow" id="vDiag">🔊 음성 점검</button><button class="grow" id="gDiag">📡 위치(GPS) 점검</button></div>
    <div class="row" style="margin-top:8px"><label class="grow"><input type="checkbox" id="mAuto" ${ST.autoHole === false ? '' : 'checked'}> GPS로 다음 홀 자동 넘김(다음 홀 티에 가면 홀 정보·음성 안내)</label></div>
    <h3 style="margin-top:16px">오늘 날씨 <small class="note">${w.src ? 'Open-Meteo' : '없음'}</small></h3>
@@ -3119,6 +3120,7 @@ $('#bMenu').onclick = () => {
     document.querySelectorAll('#sheet [data-tr]').forEach((r) => r.onclick = () => traceSheet(+r.dataset.tr));
     if ($('#frule')) $('#frule').onchange = (e) => { ST.forest = e.target.value; save(); update(); };
     if ($('#phT')) $('#phT').onclick = () => { ST.photo = ST.photo === false; save(); close(); update(); };
+    if ($('#swL')) $('#swL').onclick = () => { save(); location.href = 'swing/'; };
     if ($('#chC')) $('#chC').onclick = () => { close(); window.__loadPackUI(null, true); };
     $('#newR').onclick = () => { if (!confirm('새 라운드를 시작할까요? (지금 기록은 저장하기 전이면 사라집니다)')) return; localStorage.removeItem(KEY); localStorage.removeItem('sascaddie_curkey_' + C.id); location.reload(); };
   });
