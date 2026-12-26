@@ -1,0 +1,57 @@
+/* ================================================================ 골프 스윙 레슨(v1.0) */
+#v-golf .gsteps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+#v-golf .gsteps button { display: flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 16px; }
+#v-golf .gsteps button i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); font-size: 12px; }
+#v-golf .gsteps button.on { border-color: var(--accent); background: rgba(46,204,113,.12); }
+#v-golf .gsteps button.on i, #v-golf .gsteps button.done i { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+#v-golf .gpane { display: none; } #v-golf .gpane.on { display: block; animation: gfade .25s ease; }
+@keyframes gfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#v-golf .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+#v-golf .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+#v-golf .gfield { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); }
+#v-golf .gfield b.req::after { content: ' *'; color: var(--bad); }
+#v-golf .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+#v-golf .pills label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line2); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--text); }
+#v-golf .pills input { width: auto; margin: 0; accent-color: var(--accent); }
+#v-golf .pills label:has(input:checked) { border-color: var(--accent); background: rgba(46,204,113,.14); }
+#v-golf table.gclubs { width: 100%; border-collapse: collapse; font-size: 13px; }
+#v-golf table.gclubs th, #v-golf table.gclubs td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+#v-golf table.gclubs input { padding: 6px 8px; }
+#v-golf .gate { border: 1px dashed var(--warn); border-radius: 14px; padding: 12px 16px; color: var(--warn); margin-bottom: 14px; }
+#v-golf .vslot { border: 1px dashed var(--line2); border-radius: 16px; padding: 16px; min-height: 120px; display: flex; flex-direction: column; gap: 10px; }
+#v-golf .vslot video { width: 100%; border-radius: 12px; background: #000; max-height: 300px; }
+#v-golf .lesson { border-left: 4px solid var(--warn); }
+#v-golf .lesson.root { border-left-color: var(--bad); }
+#v-golf .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+#v-golf .flow span { background: rgba(255,255,255,.06); border: 1px solid var(--line2); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; }
+#v-golf .flow span:first-child { border-color: var(--bad); color: #fff; background: rgba(255,93,108,.18); }
+#v-golf .flow em { color: var(--muted); font-style: normal; }
+#v-golf .drill { background: rgba(255,255,255,.04); border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 13px; }
+#v-golf .drill b { color: var(--accent); }
+#v-golf table.gm { width: 100%; border-collapse: collapse; font-size: 13px; }
+#v-golf table.gm td, #v-golf table.gm th { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+#v-golf table.gm td.v { font-variant-numeric: tabular-nums; font-weight: 700; }
+#v-golf .g-ok { color: var(--ok); } #v-golf .g-low, #v-golf .g-high { color: var(--warn); } #v-golf .g-na { color: var(--muted); }
+#v-golf .bar2 { height: 6px; border-radius: 9px; background: rgba(255,255,255,.08); position: relative; min-width: 120px; }
+#v-golf .bar2 .rng { position: absolute; top: 0; bottom: 0; background: rgba(49,208,160,.35); border-radius: 9px; }
+#v-golf .bar2 .dot { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 3px rgba(0,0,0,.35); }
+#v-golf .bar2 .dot.ok { background: var(--ok); }
+#v-golf .sheet { width: 100%; border-radius: 14px; border: 1px solid var(--line); }
+#v-golf .outs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+#v-golf .outs .o { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: rgba(0,0,0,.2); }
+#v-golf .outs .o img, #v-golf .outs .o video { width: 100%; display: block; max-height: 260px; object-fit: contain; background: #000; }
+#v-golf .outs .o .row { padding: 8px 10px; }
+#v-golf .tcand { display: flex; flex-direction: column; gap: 6px; }
+#v-golf .tcand label { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+#v-golf .tcand input { width: auto; }
+#v-golf .note { font-size: 12px; color: var(--muted); }
+#v-golf .kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+#v-golf .kpi div { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+#v-golf .kpi b { display: block; font-size: 22px; } #v-golf .kpi small { color: var(--muted); }
+
+/* v1.0.2 이론·연습 그림 */
+#v-golf .gvizrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+#v-golf .gviz{margin:0;background:#0b1a14;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+#v-golf .gviz video{width:100%;display:block;aspect-ratio:16/9;background:#000}
+#v-golf .gviz figcaption{font-size:13px;padding:6px 10px;opacity:.8}
+@media (max-width:900px){#v-golf .gvizrow{grid-template-columns:1fr}}

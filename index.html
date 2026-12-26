@@ -3,19 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="골프 캐디"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#050b1a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="골프 캐디"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#081226">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>골프 캐디</title>
 <style>
-:root{--bg:#050b1a;--bg2:#0a1630;--glass:rgba(16,32,66,.58);--glass2:rgba(28,54,110,.62);--edge:rgba(150,190,255,.22);--fg:#eef4ff;--mut:#9fb3d9;
-  --acc:#4da3ff;--acc2:#7cc4ff;--deep:#1b5cff;--cyan:#38e1ff;--hot:#ff5c7a;--ok:#4be3b0;--gold:#ffd166;--line:rgba(150,190,255,.18);--card:rgba(20,40,84,.7)}
+/* 색·글꼴·단추 기준은 휴대폰 탁구 앱(web/tt_mobile/style.css)과 같다. 주황(--accent)은 지금 화면에서 '다음에 누를 것 하나'에만 쓴다.
+   글꼴 Barlow Condensed: SIL OFL 1.1(fonts/OFL.txt). 아이콘 Lucide: ISC License, Copyright (c) Lucide Icons and Contributors */
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-SemiBold.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0-00FF,U+2013,U+2212}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-Bold.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0-00FF,U+2013,U+2212}
+@view-transition{navigation:auto}
+:root{color-scheme:dark;--bg:#081226;--s1:#0f1c38;--s2:#16264a;--s3:#1f335f;--well:#040c1d;--accent:#ff9a2e;--on-accent:#1a0f00;--blue:#2f6bff;--line2:rgba(255,255,255,.18);--r4:28px;
+  --num:"Barlow Condensed",-apple-system,system-ui,"Apple SD Gothic Neo",sans-serif;
+  --bg2:#0f1c38;--glass:rgba(15,28,56,.66);--glass2:rgba(31,51,95,.7);--edge:rgba(255,255,255,.18);--fg:#f2f5fb;--mut:#9fb0d0;
+  --acc:#4da3ff;--acc2:#9dbcff;--deep:#2f6bff;--cyan:#6fe0ff;--hot:#ff5d6c;--ok:#31d0a0;--gold:#ffd166;--line:rgba(255,255,255,.1);--card:rgba(22,38,74,.8)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#0f2350 0,#050b1a 70%);color:var(--fg);font:15px/1.4 -apple-system,system-ui,"SF Pro Display","Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(130% 440px at 50% -90px,#1b3d8c 0%,rgba(27,61,140,0) 70%) no-repeat var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,"SF Pro Display","Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);transition:transform .15s,background .2s}
 button:active{transform:scale(.94)}
-button.p{background:linear-gradient(135deg,#3aa0ff,#1b5cff);border:0;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(27,92,255,.45)}
-button.on{background:linear-gradient(135deg,rgba(77,163,255,.45),rgba(27,92,255,.45));border-color:var(--acc2)}
+button.p{background:var(--blue);border:0;color:#fff;font-weight:700}
+button.p.big,.libfile.p{background:var(--accent);color:var(--on-accent);font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+button.on{background:rgba(47,107,255,.42);border-color:var(--blue)}
 .glass{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);box-shadow:0 10px 30px rgba(0,8,30,.45),inset 0 1px 0 rgba(255,255,255,.12)}
 .mapw{position:fixed;inset:0;z-index:0}
 #map{touch-action:none}#flow{position:absolute;left:0;top:0;pointer-events:none}
@@ -36,10 +44,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .hs{display:flex;justify-content:center;align-items:center;gap:6px}.top .h .hs small{display:inline}.gsel{display:inline-flex;gap:4px}.gsel button{padding:1px 9px;border-radius:999px;font-size:11px}
 .dist{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 70px);display:flex;align-items:stretch;border-radius:22px;padding:4px}
 .dist div{text-align:center;padding:4px 12px;min-width:64px}.dist small{display:block;color:var(--mut);font-size:11px;letter-spacing:.3px}
-.dist b{font-size:20px;font-variant-numeric:tabular-nums}.dist .pin{border-left:1px solid var(--line);border-right:1px solid var(--line);min-width:92px}
-.dist .pin b{font-size:34px;background:linear-gradient(180deg,#fff,#7cc4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dist b{font:700 25px/1.15 var(--num);font-variant-numeric:tabular-nums}.dist .pin{border-left:1px solid var(--line);border-right:1px solid var(--line);min-width:92px}
+.dist .pin b{font-size:44px;line-height:.95;color:#fff}
 .dist .tag{display:block;font-size:10px;color:var(--gold)}
-.acc{position:fixed;z-index:6;left:12px;top:calc(env(safe-area-inset-top) + 146px);padding:5px 10px;border-radius:999px;font-size:12px;cursor:pointer}
+.acc{position:fixed;z-index:6;left:58px;top:calc(env(safe-area-inset-top) + 146px);padding:5px 10px;border-radius:999px;font-size:12px;cursor:pointer}
 .warnbox{background:rgba(255,90,110,.16);border:1px solid rgba(255,120,140,.5);border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.5;margin:6px 0}
 .trc{width:100%;border-radius:14px;display:block;margin:8px 0;background:#0a1630;touch-action:manipulation}
 .srow.sel{outline:2px solid #38e1ff;border-radius:10px}
@@ -57,10 +65,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .fab .ic svg{width:25px;height:25px}
 .fab.set .ic{background:linear-gradient(160deg,rgba(75,227,176,.35),rgba(27,92,255,.2));border-color:rgba(75,227,176,.6)}
 .fab small{display:block;font-size:10px;color:var(--mut);font-weight:500;margin-top:-2px}
-.fab.main .ic{width:78px;height:78px;border-radius:50%;margin-top:-30px;background:radial-gradient(circle at 30% 25%,#8fd0ff 0,#3a8dff 38%,#1b4fe0 75%,#1236a8 100%);border:3px solid rgba(255,255,255,.85);box-shadow:0 12px 34px rgba(27,92,255,.6),0 0 0 8px rgba(77,163,255,.16)}
+.fab.main .ic{width:78px;height:78px;border-radius:50%;margin-top:-30px;background:var(--accent);color:var(--on-accent);border:3px solid rgba(255,255,255,.9);box-shadow:0 10px 28px rgba(0,8,30,.5),0 0 0 7px rgba(255,154,46,.18)}
 .fab.main .ic svg{width:38px;height:38px}.fab.main{font-size:14px}
 .fab.main.busy .ic{animation:pulse 1.1s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(77,163,255,.7)}100%{box-shadow:0 0 0 26px rgba(77,163,255,0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,154,46,.7)}100%{box-shadow:0 0 0 26px rgba(255,154,46,0)}}
 /* 지도 위 말풍선 */
 .bubs{position:fixed;inset:0;z-index:4;pointer-events:none}
 .bub{position:absolute;transform:translate(-50%,calc(-100% - 14px)) scale(.6);opacity:0;pointer-events:auto;max-width:210px;padding:8px 12px;border-radius:16px;font-size:13px;line-height:1.3;
@@ -74,7 +82,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .bub.talk{box-shadow:0 0 0 2px var(--acc2),0 0 24px rgba(77,163,255,.7)}
 .bub .dot{position:absolute;left:50%;bottom:-24px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--acc2);box-shadow:0 0 10px var(--acc2)}
 /* 시트 */
-.sheet{position:fixed;inset:auto 0 0 0;z-index:20;background:rgba(12,26,58,.86);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border-top:1px solid var(--edge);border-radius:26px 26px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:82vh;overflow:auto;transform:translateY(110%);transition:transform .32s cubic-bezier(.2,.9,.2,1)}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:20;background:rgba(15,28,56,.92);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border-top:1px solid var(--edge);border-radius:26px 26px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:82vh;overflow:auto;transform:translateY(110%);transition:transform .32s cubic-bezier(.2,.9,.2,1)}
 .sheet::before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 10px}
 .sheet.on{transform:none}.sheet h3{margin:2px 0 10px;letter-spacing:-.3px}.dim{position:fixed;inset:0;background:rgba(0,6,24,.45);z-index:19;display:none}.dim.on{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chips button{padding:8px 12px;border-radius:999px;font-size:13px}
@@ -82,7 +90,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .plan{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:16px;font-weight:400;white-space:normal}
 .plan .rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-weight:800}.plan.on .rk{background:var(--acc2);color:#04122e}
 .plan .tt b{display:block;font-size:15px}.plan .tt small{display:block;font-size:12.5px;opacity:.9;margin-top:2px}
-.plan .ex{text-align:right}.plan .ex b{display:block;font-size:20px}.plan .ex small{font-size:10.5px;color:var(--mut)}
+.plan .ex{text-align:right}.plan .ex b{display:block;font:700 24px/1.1 var(--num)}.plan .ex small{font-size:10.5px;color:var(--mut)}
 .plan .st,.plan .wy{grid-column:2/-1;font-size:12px;line-height:1.45}.plan .st{color:var(--mut)}
 .pfx{padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:13.5px;line-height:1.5;margin:0 0 8px}.pfx small{display:block;color:var(--mut);font-size:12px}
 .phow{margin:6px 0 10px;padding-left:18px;font-size:13px;line-height:1.55}.phow li.w{color:#ffd166}
@@ -92,7 +100,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 .big{width:100%;padding:16px;font-size:16px;border-radius:18px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.step{display:flex;align-items:center;gap:10px}.step b{font-size:28px;min-width:36px;text-align:center}
+.step{display:flex;align-items:center;gap:10px}.step b{font:700 34px/1 var(--num);min-width:36px;text-align:center}
 input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px solid var(--edge);border-radius:12px;padding:8px}
 .note{color:var(--mut);font-size:12px}
 .lvl{width:180px;height:180px;border-radius:50%;margin:8px auto;position:relative;background:radial-gradient(circle,#173266 0,#0a1630 70%);border:2px solid var(--edge)}
@@ -107,7 +115,7 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
 .nudge{position:fixed;z-index:8;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 112px);display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:16px;font-size:13px;border-color:rgba(255,209,102,.55)}
 .nudge[hidden]{display:none}.nudge span{flex:1}.nudge b{color:var(--gold)}.nudge i{font-style:normal;padding:0 4px;color:var(--mut)}
 .hgsel{width:100%;padding:11px 12px;border-radius:12px;font-size:15px;font-weight:700;margin:0 0 10px;background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.18)}
-.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.hgrid button{padding:10px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px}.hgrid button b{font-size:19px}.hgrid button small{font-size:11px;opacity:.8}.hgrid button.on{background:linear-gradient(135deg,#3aa0ff,#1b5cff);color:#fff;border-color:transparent}
+.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.hgrid button{padding:10px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px}.hgrid button b{font-size:19px}.hgrid button small{font-size:11px;opacity:.8}.hgrid button.on{background:var(--blue);color:#fff;border-color:transparent}
 #hName{cursor:pointer}#hName::after{content:' ▾';font-size:12px;opacity:.7}
 .seg{display:flex;gap:6px;margin:0 0 10px}.seg button{flex:1;padding:9px 6px;border-radius:12px;font-size:13px}
 .slist{display:flex;flex-direction:column;gap:6px}.srow{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.04)}
@@ -115,19 +123,54 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
 .scbox{justify-content:space-around;margin:4px 0 8px}.more summary{color:var(--acc2);margin:10px 0 6px;font-size:13px}
 .chk{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}.chk label{display:flex;gap:10px;align-items:center;font-size:14px}.chk input{width:20px;height:20px}
 .res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}.res div{background:rgba(255,255,255,.05);border-radius:14px;padding:8px 4px;text-align:center}
-.res small{display:block;color:var(--mut);font-size:11px}.res b{font-size:22px}.res em{display:block;font-style:normal;font-size:11px;color:var(--acc2)}
+.res small{display:block;color:var(--mut);font-size:11px}.res b{font:700 28px/1.1 var(--num)}.res em{display:block;font-style:normal;font-size:11px;color:var(--acc2)}
 .tips{margin:4px 0 10px 18px;padding:0;font-size:13px}.tips li{margin:4px 0}.tab .gd{color:var(--ok)}.tab .bd{color:#ffb3c1}
 .pinbig{display:flex;flex-direction:column;gap:8px}.pinbig button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:18px;font-size:15px}
 .pinbig button i{font-style:normal;font-size:22px;width:30px;text-align:center}.pinbig button small{display:block;color:var(--mut);font-size:12px}.pinbig button.on{border-color:var(--ok);background:rgba(75,227,176,.16)}
 .gseg{display:flex;gap:8px;margin:2px 0 12px}.gseg button{flex:1;padding:12px;border-radius:16px;font-size:16px;font-weight:700}
-.libui{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 50% 0%,#0f2350 0,#050b1a 70%);overflow:auto;display:none}.libui.on{display:block}
+.libui{position:fixed;inset:0;z-index:60;background:radial-gradient(130% 440px at 50% -90px,#1b3d8c 0%,rgba(27,61,140,0) 70%) no-repeat var(--bg);overflow:auto;display:none}.libui.on{display:block}
 .libin{max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 .libhd{display:flex;align-items:center}.libhd h2{flex:1;margin:0}.libhd button{width:42px;height:42px;border-radius:50%;padding:0}
 .libmsg{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);border-radius:12px;padding:8px 10px;font-size:13px}
 .libui h4{margin:18px 0 8px}.libui h4 small{color:var(--mut);font-weight:400;font-size:12px}
 .liblist{display:flex;flex-direction:column;gap:8px}.librow{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--edge)}
 .librow.cur{border-color:var(--ok)}.librow b{display:block}.librow small{color:var(--mut);font-size:12px}.librow button{padding:8px 12px;border-radius:12px;font-size:13px}.libnow{color:var(--ok);font-size:12px}
-.libfile{display:block;text-align:center;padding:16px;border-radius:16px;margin:18px 0 8px;cursor:pointer;background:linear-gradient(135deg,#3aa0ff,#1b5cff);color:#fff;font-weight:700}
+.libfile{display:block;text-align:center;padding:16px;border-radius:16px;margin:18px 0 8px;cursor:pointer;font-weight:800}
+/* 홈으로 단추 */
+.gohome{position:fixed;z-index:6;left:12px;top:calc(env(safe-area-inset-top) + 141px);width:40px;height:40px;padding:0;border-radius:50%;display:none;place-items:center}.gohome.on{display:grid}
+.lic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:7px}.libhd .lic,.gohome .lic{margin:0;width:22px;height:22px}
+.rail .lic{margin:0}.libhd h2{margin-left:8px;font-size:20px}.libhd button{display:grid;place-items:center}
+/* ---------- 홈: 골프 캐디 / 스윙 레슨 고르기 ---------- */
+.home{position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(130% 440px at 50% -90px,#1b3d8c 0%,rgba(27,61,140,0) 70%) no-repeat var(--bg);word-break:keep-all}
+.homein{max-width:720px;min-height:100%;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px)}
+.home h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}.home h1::before{content:"";display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:9px;background:radial-gradient(circle at 35% 30%,#fff,#dfe8f7 55%,#a9bad8)}
+.home .ask{font-size:26px;letter-spacing:-.02em;line-height:1.3;margin:22px 0 4px}
+.home .go{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:12px 0 0;padding:12px 18px;border:0;border-radius:18px;background:var(--accent);color:var(--on-accent);text-align:left;font-size:18px;font-weight:800;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.home .go span{flex:1}.home .go small{display:block;font-size:14px;font-weight:600;opacity:.8}.home .go .lic{margin:0;width:26px;height:26px}
+.home .lock{display:flex;gap:8px;color:var(--mut);font-size:14px;line-height:1.5;margin:12px 2px 0}.home .lock .lic{width:16px;height:16px;margin:3px 0 0;color:var(--ok)}
+.home .msg{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,209,102,.12);box-shadow:inset 0 0 0 1px rgba(255,209,102,.4);font-size:15px;line-height:1.5}.home .msg button{display:block;margin-top:10px;background:var(--s2)}
+.home :focus-visible,.gohome:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* 휴대폰 앱 홈 공통: 두 갈래 카드(.door). 색·글꼴 변수는 탁구 앱 v0.21 style.css의 :root 그대로 쓴다.
+   규칙: 주황(.big)은 '이어서 하기'가 있을 때 그것 하나만. 카드는 주황 단추로 만들지 않는다.
+   실전(경기 영상·골프 캐디) = 파란 판(.play), 레슨 = 남색 판에 주황 궤적(.learn). 그림은 카드 오른쪽 위, 글은 왼쪽 아래. */
+.doors{display:grid;gap:12px;margin:14px 0 6px}
+.door{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:clamp(176px,25vh,232px);padding:18px 20px;border:0;border-radius:var(--r4);overflow:hidden;isolation:isolate;text-align:left;text-decoration:none;color:#fff;box-shadow:inset 0 0 0 1px var(--line2);transition:transform .12s,filter .16s}
+.door:active{transform:scale(.98);filter:brightness(1.1)}
+.door.play{background:linear-gradient(160deg,#3b7bff,#1b49b8)}.door.learn{background:linear-gradient(160deg,var(--s3),var(--s1))}
+.door>svg.art{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.door::before{content:"";position:absolute;inset:22% 0 0;z-index:-1;background:linear-gradient(to bottom,transparent,rgba(6,15,36,.74) 48%,rgba(6,15,36,.9))}
+.door b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.door span{margin-top:3px;font-size:15px;line-height:1.4;color:#dbe6ff}
+.door em{display:flex;align-items:center;gap:7px;margin-top:9px;font-style:normal;font-size:14px;font-weight:600;color:#fff}.door em i{font:700 22px/1 var(--num);font-style:normal}
+.door>.ic{position:absolute;right:16px;bottom:18px;width:26px;height:26px}
+.door.off{filter:saturate(.35) brightness(.8)}
+@media(orientation:landscape) and (min-width:560px){.doors{grid-template-columns:1fr 1fr}}
+.door:focus-visible{outline:3px solid var(--warn,#ffd166);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.door{transition:none}}
+.door span{padding-right:30px}.door>svg.art{-webkit-mask-image:linear-gradient(to bottom,#000 36%,transparent 70%);mask-image:linear-gradient(to bottom,#000 36%,transparent 70%)}
+@media(orientation:landscape) and (min-width:560px){.door em{display:none}}
+
+@media(prefers-reduced-motion:no-preference){.door .fly{stroke-dasharray:100;animation:doorfly 1.5s .15s cubic-bezier(.45,0,.3,1) backwards}@keyframes doorfly{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}}
 </style>
 </head>
 <body>
@@ -135,13 +178,14 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
 <div class="bubs" id="bubs"></div>
 <div class="top glass"><button id="prev" aria-label="이전 홀">‹</button><div class="h"><b id="hName">-</b><div class="hs"><small id="hSub"></small><span class="gsel" id="gsel"></span></div></div><button id="next" aria-label="다음 홀">›</button></div>
 <div class="dist glass"><div><small>앞</small><b id="dF">-</b></div><div class="pin"><small id="dPl">핀까지</small><b id="dP">-</b></div><div><small>뒤</small><b id="dB">-</b></div></div>
+<button class="gohome glass" id="goHome" aria-label="홈으로"><svg class="lic" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
 <div class="acc glass" id="acc">GPS -</div>
 <div class="rail">
  <button id="bVoice" class="glass" aria-label="음성"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
  <button id="bPlan" class="glass" aria-label="공략 방법"><b style="font:800 12px system-ui">공략</b></button>
  <button id="bSlope" class="glass" aria-label="그린 경사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18L21 8"/><path d="M3 18h18"/><circle cx="15" cy="11" r="1.6"/></svg></button>
  <button id="bSV" class="glass" aria-label="경사 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c3-3 6 3 9 0s6-3 9 0"/><path d="M3 12c3-3 6 3 9 0s6-3 9 0"/><path d="M3 17c3-3 6 3 9 0s6-3 9 0"/></svg></button>
- <button id="bTgt" class="glass" aria-label="목표 지점"><b style="font:800 15px system-ui">🎯</b></button>
+ <button id="bTgt" class="glass" aria-label="목표 지점"><svg class="lic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></button>
  <button id="b3d" class="glass" aria-label="3D 보기"><b style="font:800 13px system-ui">3D</b></button>
  <button id="bMenu" class="glass" aria-label="점수·메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
@@ -2050,7 +2094,9 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
 <script>
 // 앱 껍데기 모드(https 주소에 올린 버전): 코스 자료는 휴대폰 안(localStorage)에만 둔다.
 (function () {
-  const PK = 'sascaddie_pack', LIB = 'sascaddie_lib';
+  const PK = 'sascaddie_pack', LIB = 'sascaddie_lib', WEB = location.protocol.startsWith('http');
+  const lic = (d) => `<svg class="lic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const LIC = window.__LIC = { home: document.querySelector('#goHome svg').outerHTML, x: lic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'), next: '<svg class="ic lic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>', play: lic('<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>'), lock: lic('<circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>') };
   function fromText(t) {
     t = t.trim();
     if (t[0] === '{') return JSON.parse(t);
@@ -2092,17 +2138,16 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     if (!box) { box = document.createElement('div'); box.id = 'libUI'; box.className = 'libui'; document.body.appendChild(box); }
     const cur = (window.__PACK && window.__PACK.course) ? window.__PACK.course.id : null, here = window.__lastPos || null;
     const L = lib().map((x) => Object.assign({ km: km(here, x.center) }, x)).sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9) || a.name.localeCompare(b.name));
-    box.innerHTML = `<div class="libin"><div class="libhd"><h2>⛳ 골프장 고르기</h2>${canClose ? '<button id="libX" aria-label="닫기">✕</button>' : ''}</div>
+    box.innerHTML = `<div class="libin"><div class="libhd">${WEB ? `<button id="libH" aria-label="홈으로">${LIC.home}</button>` : ''}<h2>골프장 고르기</h2>${canClose ? `<button id="libX" aria-label="닫기">${LIC.x}</button>` : ''}</div>
       ${msg ? `<p class="libmsg">${esc(msg)}</p>` : ''}
-      ${location.protocol.startsWith('http') ? '<a class="p libfile" href="swing/" style="text-decoration:none">🏌️ 스윙 레슨 열기</a>' : ''}
       <h4>휴대폰에 저장된 골프장 <small>${L.length}곳</small></h4>
       <div class="liblist">${L.map((x) => `<div class="librow ${x.id === cur ? 'cur' : ''}"><div class="grow"><b>${esc(x.name)}</b><small>${x.holes}홀${x.km != null ? ' · ' + (x.km < 1 ? '여기' : x.km.toFixed(0) + 'km') : ''}${x.photos ? ' · 항공사진' : ''}${x.made ? ' · ' + esc(x.made.slice(0, 10)) : ''}</small></div>
         ${x.id === cur ? '<span class="libnow">쓰는 중</span>' : `<button class="p" data-use="${esc(x.id)}">열기</button>`}<button class="ghost" data-del="${esc(x.id)}" aria-label="지우기">✕</button></div>`).join('') || '<p class="note">아직 없습니다. 아래에서 받아 주세요.</p>'}</div>
       <h4>앱 주소에서 받기 <small>PC에서 앱 화면과 같이 올린 골프장</small></h4><div id="libWeb" class="liblist"><p class="note">${location.protocol.startsWith('http') ? '불러오는 중…' : '앱 주소(https)로 열었을 때만 됩니다.'}</p></div>
-      <label class="p libfile">📁 파일에서 불러오기(여러 개 가능)<input id="pf" type="file" multiple accept=".html,.htm,.json,text/html,application/json" style="display:none"></label>
+      <label class="p libfile">파일에서 불러오기(여러 개 가능)<input id="pf" type="file" multiple accept=".html,.htm,.json,text/html,application/json" style="display:none"></label>
       <p class="note">PC 골프 캐디 → 7 휴대폰 앱에서 '드라이브로 보내기'를 누르면 구글 드라이브 '골프캐디_코스' 폴더에 파일이 생깁니다. 여기서 Google Drive를 골라 여러 개를 한 번에 고르세요. 코스 자료는 이 휴대폰 안에만 저장됩니다.</p></div>`;
     box.classList.add('on');
-    const X = document.getElementById('libX'); if (X) X.onclick = () => box.classList.remove('on');
+    const HB = document.getElementById('libH'); if (HB) HB.onclick = () => window.__goHome(); const X = document.getElementById('libX'); if (X) X.onclick = () => box.classList.remove('on');
     box.querySelectorAll('[data-use]').forEach((b) => b.onclick = async () => { try { await useCourse(b.dataset.use); } catch (e) { window.__loadPackUI(e.message, canClose); } });
     box.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
       if (b.dataset.del === cur) { alert('지금 쓰는 골프장은 지울 수 없습니다. 다른 골프장을 먼저 여세요.'); return; }
@@ -2134,6 +2179,44 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     }
   };
   try { window.__PACK = JSON.parse(localStorage.getItem(PK) || 'null'); } catch (e) { window.__PACK = null; }
+  // ---------------------------------------------------------------- 홈: 골프 캐디 / 스윙 레슨 고르기
+  // 앱 주소로 열면 여기부터. 캐디는 ?caddie, 레슨은 swing/ 으로 간다. 홈에서는 GPS를 켜지 않는다.
+  window.__goHome = () => { location.href = './'; };
+  // 스윙 레슨이 앱 주소에 실제로 올라가 있는지: 'ok' | 'none'(올라가지 않음) | 'off'(인터넷 없음 → 받아 둔 것이 있으면 열린다)
+  const lessonState = async () => {
+    try { const c = new AbortController(), t = setTimeout(() => c.abort(), 5000), r = await fetch('swing/index.html', { method: 'HEAD', cache: 'no-store', signal: c.signal }); clearTimeout(t); return r.ok ? 'ok' : r.status === 404 ? 'none' : 'off'; } catch (e) { return 'off'; }
+  };
+  const lessonSaved = async () => { try { return (await caches.keys()).some((k) => k.startsWith('gswing-app-')); } catch (e) { return false; } };
+  const roundNow = () => {        // 14시간 안에 쓰던 라운드(캐디의 '이어 쓰기'와 같은 기준)
+    try {
+      const C = window.__PACK.course, c = JSON.parse(localStorage.getItem('sascaddie_curkey_' + C.id)); if (Date.now() - c.t > 14 * 3600e3) return null;
+      const o = JSON.parse(localStorage.getItem(c.k)), n = Object.keys(o.scores || {}).length; if (!n && !(o.shots || []).length) return null; if (n >= C.holes.length) return null;
+      const h = C.holes[o.hole] || C.holes[0]; return { name: C.name, hole: (h.course ? h.course.replace(/코스/, '').trim() + ' ' : '') + h.num + '번 홀', n };
+    } catch (e) { return null; }
+  };
+  window.__homeUI = function () {
+    const box = document.createElement('div'), L = lib(), P = window.__PACK, R = roundNow(); let last = null; try { last = JSON.parse(localStorage.getItem('gs_last') || 'null'); } catch (e) {}
+    box.className = 'home'; box.id = 'homeUI';
+    box.innerHTML = `<div class="homein"><h1>골프</h1><h2 class="ask">오늘은 무엇을 할까요?</h2>
+      ${R ? `<a class="go" id="hResume" href="./?caddie">${LIC.play}<span>라운드 이어서 하기<small>${esc(R.name)} · ${esc(R.hole)}</small></span></a>` : ''}
+      <div class="doors">
+        <a class="door play" id="hCaddie" href="./?caddie"><svg class="art" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-10 0H370V70C300 96 250 60 180 78S50 60-10 92z" fill="#0c2f86" opacity=".45"/><path d="M58 214C70 150 150 150 190 118S232 58 288 50 344 78 318 100 236 122 206 156 176 200 168 214z" fill="#2fa67f"/><path d="M92 214C104 166 170 160 206 128S250 74 288 68" fill="none" stroke="#5fd3a6" stroke-width="13" stroke-linecap="round" opacity=".45"/><ellipse cx="290" cy="70" rx="35" ry="19" fill="#7be8bd"/><path d="M236 92q14-11 25 0t-8 12-17-12zM318 104q13-7 20 2t-10 10-10-12z" fill="#f4e3b4"/><path d="M294 70V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M294 24l26 9-26 9z" fill="#ff5d6c"/><path class="fly" pathLength="100" d="M120 190Q178 6 290 68" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".95"/><circle cx="120" cy="190" r="5.5" fill="#fff"/></svg>
+          <b>골프 캐디</b><span>남은 거리와 클럽, 공략을 GPS로 안내합니다</span><em>${P && P.course ? esc(P.course.name) + (L.length > 1 ? ` 외 <i>${L.length - 1}</i>곳` : '') : L.length ? `저장된 골프장 <i>${L.length}</i>곳` : '골프장부터 고릅니다'}</em>${LIC.next}</a>
+        <a class="door learn" id="hLesson" href="swing/"><svg class="art" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="262" cy="172" rx="82" ry="8" fill="#000" opacity=".3"/><path class="fly" pathLength="100" d="M214 158C136 134 146 14 250 14 330 14 352 74 330 116" fill="none" stroke="#ff9a2e" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#6fe0ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><path d="M268 70L262 116 246 142 244 170M262 116L282 140 286 170M268 70L240 90 226 112"/></g><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M260 70L256 116 238 142 236 170M256 116L276 140 280 170M260 70L238 96 228 118M260 70L250 98 228 118"/><path d="M228 118L214 158" stroke-width="3"/></g><circle cx="264" cy="50" r="11" fill="#fff"/><path d="M214 158l-9 3" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="198" cy="166" r="4.5" fill="#fff"/></svg>
+          <b>스윙 레슨</b><span>스윙 영상으로 자세를 분석하고 연습법을 알려 줍니다</span><em id="hLs">${last && last.t != null ? `최근 점수 <i>${Math.round(last.t)}</i>점${last.d ? ' · ' + esc(String(last.d).slice(5, 10).replace('-', '/')) : ''}` : '스윙 영상 하나로 시작합니다'}</em>${LIC.next}</a>
+      </div><div id="hMsg" role="status"></div>
+      <p class="lock">${LIC.lock}<span>스윙 영상은 이 휴대폰 안에서만 분석하고, 어디에도 올리지 않습니다.</span></p></div>`;
+    document.body.appendChild(box);
+    const door = box.querySelector('#hLesson'), msg = box.querySelector('#hMsg');
+    const show = (st, tell) => {
+      door.classList.toggle('off', st !== 'ok'); if (st === 'ok') { msg.innerHTML = ''; return; }
+      box.querySelector('#hLs').textContent = st === 'none' ? '아직 앱 주소에 올라가지 않았습니다' : '인터넷에 연결하면 받을 수 있습니다';
+      if (tell) { msg.innerHTML = `<div class="msg">${st === 'none' ? 'PC 프로그램의 <b>휴대폰 골프 앱</b>에서 <b>③ 올리기</b>를 한 번 더 눌러 주세요. 올린 뒤 1~2분 지나면 열립니다.' : '스윙 레슨을 처음 열 때는 인터넷이 필요합니다. 와이파이에 연결한 뒤 다시 눌러 주세요.'}<button id="hRe">다시 확인</button></div>`; box.querySelector('#hRe').onclick = () => { ck = check(); ck.then((s) => show(s, true)); }; msg.scrollIntoView({ block: 'nearest' }); }
+    };
+    const check = async () => { const s = await lessonState(); return s === 'off' && await lessonSaved() ? 'ok' : s; };
+    let ck = check(); ck.then((s) => show(s, false));
+    door.onclick = async (e) => { e.preventDefault(); const s = await ck; if (s === 'ok') { location.href = 'swing/'; return; } ck = check(); const s2 = await ck; if (s2 === 'ok') location.href = 'swing/'; else show(s2, true); };
+  };
   // 드라이브 바로 저장 연결 코드: base64url(JSON {u: Apps Script 주소, k: 암호}) — 주소 끝 #drive=코드 로 열면 이 폰에 저장
   window.__driveCode = function (t) {
     t = String(t || '').trim(); const m = t.match(/[#&?]drive=([A-Za-z0-9_\-]+)/); if (m) t = m[1];
@@ -2147,7 +2230,9 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
 <script>
 'use strict';
 const PACK = /*__PACK__*/null || window.__PACK;
-if (!PACK) { window.__loadPackUI(); } else {
+const HOME = PACK === window.__PACK && location.protocol.startsWith('http') && !/[?&](caddie|sim)\b/.test(location.search) && !window.__driveNew;
+addEventListener('pageshow', (e) => { if (e.persisted && HOME) location.reload(); });        // 뒤로 가기로 돌아오면 이어하기·최근 점수를 새로 읽는다
+if (HOME) { window.__homeUI(); } else if (!PACK) { window.__loadPackUI(); } else {
 const E = window.CaddieEngine, D = window.CaddieDraw, $ = (s) => document.querySelector(s);
 const C = PACK.course, DEM = PACK.dem;
 const PROF = PACK.profile && Object.keys(PACK.profile).length ? PACK.profile : (() => { try { return JSON.parse(localStorage.getItem('sascaddie_prof') || '{}'); } catch (e) { return {}; } })();
@@ -2994,13 +3079,13 @@ function roundEnd() {
   const half = (a, b) => { const r = R.rows.slice(a, b); return r.length ? `${r.reduce((x, y) => x + y.sc, 0)}(${sg(r.reduce((x, y) => x + y.d, 0))})` : '-'; };
   ST.summary = { score: R.score, par: R.par, holes: R.holes, putts: R.putts, pen: R.pen, gir: R.gir, fir: R.fir, firN: R.firN, three: R.three, tips: R.tips, at: new Date().toISOString() }; save();
   const cl = Object.entries(R.clubs).sort((a, b) => b[1].sum / b[1].n - a[1].sum / a[1].n);
-  sheet(`<h3>🏁 라운드 결과 <small class="note">${esc0(C.name)} · ${ST.date}</small></h3>
+  sheet(`<h3>라운드 결과 <small class="note">${esc0(C.name)} · ${ST.date}</small></h3>
     <div class="res"><div><small>타수</small><b>${R.score}</b><em>${sg(dd)}</em></div><div><small>퍼트</small><b>${R.putts}</b><em>홀당 ${(R.putts / R.holes).toFixed(1)}</em></div><div><small>그린 적중</small><b>${Math.round(R.gir / Math.max(1, R.girN) * 100)}%</b><em>${R.gir}/${R.girN}</em></div><div><small>페어웨이</small><b>${R.firN ? Math.round(R.fir / R.firN * 100) + '%' : '-'}</b><em>${R.firN ? R.fir + '/' + R.firN : '샷 기록 필요'}</em></div></div>
     <p class="note">${R.holes}홀 · 전반 ${half(0, 9)} · 후반 ${half(9, 18)} · 벌타 ${R.pen} · 3퍼트 ${R.three} · 1퍼트 ${R.one}${R.best ? ` · 가장 잘 친 홀 ${R.best.h.num}번(${sg(R.best.d)})` : ''}${R.worst ? ` · 아쉬운 홀 ${R.worst.h.num}번(${sg(R.worst.d)})` : ''}</p>
     <h4>간단 분석</h4><ul class="tips">${R.tips.map((t) => `<li>${esc0(t)}</li>`).join('')}</ul>
     <table class="tab"><tr><th>홀</th><th>파</th><th>타</th><th>±</th><th>퍼트</th></tr>${R.rows.map((r) => `<tr data-tr="${C.holes.indexOf(r.h)}"><td>${r.h.num}</td><td>${r.par}</td><td>${r.sc}</td><td class="${r.d < 0 ? 'gd' : r.d > 1 ? 'bd' : ''}">${sg(r.d)}</td><td>${r.pt}</td></tr>`).join('')}</table>
     ${cl.length ? `<h4>오늘 실제 클럽 거리 <small class="note">샷 기록 위치로 잰 값</small></h4><table class="tab"><tr><th>클럽</th><th>평균</th><th>최대</th><th>샷</th></tr>${cl.map(([c, v]) => `<tr><td>${clubKo(c)}</td><td>${Math.round(v.sum / v.n)}m</td><td>${Math.round(v.max)}m</td><td>${v.n}</td></tr>`).join('')}</table>` : ''}
-    <div class="row" style="margin-top:10px"><button class="p grow" id="rExp">💾 라운드 저장</button><button id="rCont">계속 치기</button></div>
+    <div class="row" style="margin-top:10px"><button class="p grow" id="rExp">라운드 저장</button><button id="rCont">계속 치기</button></div>
     <p class="note">표의 홀을 누르면 그 홀의 공 위치 기록(홀 사진 위)을 봅니다. 저장하면 PC '라운드 분석'에서 홀별 2D·3D로 샷을 다시 봅니다.</p>`, () => {
     $('#rExp').onclick = () => saveRound(); $('#rCont').onclick = close;
     document.querySelectorAll('#sheet [data-tr]').forEach((r) => r.onclick = () => traceSheet(+r.dataset.tr));
@@ -3091,20 +3176,21 @@ $('#bPutt').onclick = () => {
    <div class="row"><label>첫 퍼트 거리로 기록 <button id="p1">${P.dist.toFixed(1)}m 저장</button></label></div>`, () => { $('#p1').onclick = () => { ST.putt1[hk(H0())] = +P.dist.toFixed(1); save(); toast('첫 퍼트 거리를 기록했습니다.'); }; });
 };
 // 점수·메뉴
+if (SITE && location.protocol.startsWith('http')) { $('#goHome').classList.add('on'); $('#goHome').onclick = () => { save(); window.__goHome(); }; }
 $('#bMenu').onclick = () => {
   const k = hk(H0()), sc = ST.scores[k] ?? (H0().par || 4), pt = ST.putts[k] ?? 2, w = ST.weather || {};
   sheet(`<h3>메뉴 <small class="note">${esc0(C.name)} · ${H0().num}번 홀</small></h3>
    <div class="row"><button class="p grow" id="mDone">✓ 홀 마침·점수</button><button class="grow" id="mPrev">전 홀 기록</button></div>
-   <div class="row" style="margin-top:6px"><button class="grow" id="mReset">이 홀 설정 초기화</button><button class="grow" id="mEnd">🏁 라운드 결과</button></div>
-   ${SITE ? '<div class="row" style="margin-top:6px"><button class="grow" id="chC">⛳ 골프장 바꾸기</button>' + (location.protocol.startsWith('http') ? '<button class="grow" id="swL">🏌️ 스윙 레슨</button>' : '') + '</div>' : ''}
-   <div class="row" style="margin-top:6px"><button class="grow" id="vDiag">🔊 음성 점검</button><button class="grow" id="gDiag">📡 위치(GPS) 점검</button></div>
+   <div class="row" style="margin-top:6px"><button class="grow" id="mReset">이 홀 설정 초기화</button><button class="grow" id="mEnd">라운드 결과</button></div>
+   ${SITE ? '<div class="row" style="margin-top:6px"><button class="grow" id="chC">골프장 바꾸기</button>' + (location.protocol.startsWith('http') ? `<button class="grow" id="mHome">${window.__LIC.home}홈(캐디·레슨)</button>` : '') + '</div>' : ''}
+   <div class="row" style="margin-top:6px"><button class="grow" id="vDiag">음성 점검</button><button class="grow" id="gDiag">위치(GPS) 점검</button></div>
    <div class="row" style="margin-top:8px"><label class="grow"><input type="checkbox" id="mAuto" ${ST.autoHole === false ? '' : 'checked'}> GPS로 다음 홀 자동 넘김(다음 홀 티에 가면 홀 정보·음성 안내)</label></div>
    <h3 style="margin-top:16px">오늘 날씨 <small class="note">${w.src ? 'Open-Meteo' : '없음'}</small></h3>
    <div class="row"><span>${w.temp != null ? w.temp + '℃' : '-'} · 바람 ${w.wind != null ? w.wind + 'm/s' : '-'} ${w.dir != null ? w.dir + '°에서' : ''} · 땅 ${({ normal: '보통', wet: '젖음', soft: '무름', firm: '단단', frozen: '언 땅' })[w.firmness] || '-'}</span><button id="wGet">날씨 받기</button></div>
    <div class="row" style="margin-top:6px"><label>바람 직접 <input id="ow" type="number" step="0.5" style="width:60px" value="${(ST.over || {}).wind ?? ''}">m/s</label><label>방향 <input id="od" type="number" style="width:60px" value="${(ST.over || {}).dir ?? ''}">°</label><label>스팀프 <input id="os" type="number" step="0.1" style="width:60px" value="${(ST.over || {}).stimp ?? C.meta.stimp_m}">m</label><button id="oSave">적용</button></div>
    <h3 style="margin-top:16px">라운드</h3><table class="tab"><tr><th>홀</th><th>파</th><th>타</th><th>퍼트</th><th>샷 기록</th></tr>${C.holes.map((h, i) => `<tr data-tr="${i}" class="${i === ST.hole ? 'on' : ''}"><td>${h.num}</td><td>${h.par || ''}</td><td>${ST.scores[hk(h)] ?? ''}</td><td>${ST.putts[hk(h)] ?? ''}</td><td>${ST.shots.filter((s) => s.h === hk(h)).length || ''}</td></tr>`).join('')}</table>
    <p class="note">홀을 누르면 그 홀의 공 위치 기록(홀 사진 위)을 봅니다.</p>
-   <div class="row" style="margin-top:10px"><button class="p grow" id="exp">💾 라운드 저장</button><button id="newR">새 라운드</button></div>
+   <div class="row" style="margin-top:10px"><button class="p grow" id="exp">라운드 저장</button><button id="newR">새 라운드</button></div>
    <p class="note">저장 파일 이름: <b>${esc0(roundName().file)}</b><br>${DRV() ? '☁ 구글 드라이브 바로 저장 <b>연결됨</b> — 누르면 PC에서 정한 폴더에 바로 들어갑니다.' : '☁ 드라이브 바로 저장이 아직 연결되지 않아 공유 창(Drive 선택)으로 저장합니다. PC 왼쪽 메뉴 <b>휴대폰 골프 앱</b>에서 한 번 연결하면 누르는 즉시 지정 폴더에 저장됩니다.'}${ST.saved && ST.saved.drive ? ' · 마지막 드라이브 저장 ' + new Date(ST.saved.drive).toTimeString().slice(0, 5) : ''}${ST.saved && ST.saved.pending ? ' · <b>올리기 대기 중</b>' : ''}${PACK.drive ? ` <a href="${PACK.drive}" target="_blank" rel="noopener" style="color:#7cc4ff">드라이브 폴더 열기</a>` : ''}</p>
    <div class="row"><button class="grow" id="drvSet">☁ 드라이브 바로 저장 ${DRV() ? '설정' : '연결'}</button><label><input type="checkbox" id="svImg" ${ST.saveImg === false ? '' : 'checked'}> 홀 그림도 넣기</label></div>
    <div class="row"><label class="grow">숲 경계 밖은 <select id="frule">${[['hazard', '페널티 구역(1벌타)'], ['ob', 'OB'], ['trees', '그냥 숲']].map(([v, t]) => `<option value="${v}" ${(ST.forest || (C.meta || {}).forest_rule || 'hazard') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -3120,7 +3206,7 @@ $('#bMenu').onclick = () => {
     document.querySelectorAll('#sheet [data-tr]').forEach((r) => r.onclick = () => traceSheet(+r.dataset.tr));
     if ($('#frule')) $('#frule').onchange = (e) => { ST.forest = e.target.value; save(); update(); };
     if ($('#phT')) $('#phT').onclick = () => { ST.photo = ST.photo === false; save(); close(); update(); };
-    if ($('#swL')) $('#swL').onclick = () => { save(); location.href = 'swing/'; };
+    if ($('#mHome')) $('#mHome').onclick = () => { save(); window.__goHome(); };
     if ($('#chC')) $('#chC').onclick = () => { close(); window.__loadPackUI(null, true); };
     $('#newR').onclick = () => { if (!confirm('새 라운드를 시작할까요? (지금 기록은 저장하기 전이면 사라집니다)')) return; localStorage.removeItem(KEY); localStorage.removeItem('sascaddie_curkey_' + C.id); location.reload(); };
   });
