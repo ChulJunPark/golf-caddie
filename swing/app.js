@@ -53,6 +53,23 @@ gRenderVideo = async function () {
 };
 async function newSwing() { const r = await gApi({ action: 'new', club: (G.data && G.data.session.club) || '7I' }); G.sid = r.session.id; await gLoad(); G.step = 'video'; gShow(); }
 
+// ---------------------------------------------------------------- 3. 레슨: 결과를 갈래로 나눠 한 번에 하나씩 본다
+const RT = [['score', '점수'], ['cmp', '비교'], ['les', '레슨'], ['num', '측정'], ['plan', '연습'], ['all', '전체']]; let rtab = 'score', rkey = '';
+const _report = gRenderReport;
+gRenderReport = function () {
+  _report(); const root = $('#gp-report'), key = G.data.session.id + (G.data.report.created || ''), fresh = key !== rkey; if (fresh) { rkey = key; rtab = 'score'; }
+  const mark = (e, p) => { e.dataset.p = p; }, title = (e) => e.querySelector('h3')?.textContent || ''; let first = true;
+  for (const e of [...root.children]) { if (e.id === 'g2top') { for (const c of e.children) mark(c, c.id === 'g2player' || c.id === 'g2three' ? 'cmp' : 'score'); } else if (first && e.classList.contains('card')) { mark(e, 'score'); first = false; } else if (e.classList.contains('gate')) continue; else mark(e, /8단계 사진/.test(title(e)) ? 'cmp' : /측정값/.test(title(e)) ? 'num' : e.querySelector('#gToMake') || /연습 계획/.test(title(e)) ? 'plan' : 'les'); }
+  for (const e of root.querySelectorAll('h3, #g2less button, .pills label, button[data-goto]')) for (const n of e.childNodes) if (n.nodeType === 3) n.data = n.data.replace(/^\s*[\u{1F000}-\u{1FAFF}]\uFE0F?\s*/u, ''); // 그림 글자 대신 글로
+  root.insertAdjacentHTML('afterbegin', `<div class="tabs" role="tablist" aria-label="보고 싶은 항목">${RT.map(([k, n]) => `<button role="tab" data-rt="${k}">${n}</button>`).join('')}</div>`); root.querySelector('.g2score')?.classList.toggle('grown', fresh);
+  root.querySelector('.tabs').onclick = (e) => { const k = e.target.dataset.rt; if (k) rgo(k); }; root.querySelector('.tabs').onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const i = (RT.findIndex(([k]) => k === rtab) + d + RT.length) % RT.length; rgo(RT[i][0]); root.querySelector(`[data-rt=${RT[i][0]}]`).focus({ preventScroll: true }); };
+  root.querySelectorAll('.kpi b').forEach((b) => b.classList.toggle('w', !/^[\d.\-]/.test(b.textContent))); rshow(); if (fresh) window.UI?.count(root.querySelectorAll('.kpi b'));
+};
+function rshow() { const root = $('#gp-report'); root.dataset.tab = rtab; root.querySelectorAll('[data-p]').forEach((e) => e.classList.toggle('now', e.dataset.p === rtab)); root.querySelectorAll('[data-rt]').forEach((b) => { const on = b.dataset.rt === rtab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }); if (rtab === 'cmp' || rtab === 'all') dispatchEvent(new Event('resize')); else $('#g2v')?.pause(); }
+function rgo(k, quiet) { const ix = (q) => RT.findIndex(([x]) => x === q), d = Math.sign(ix(k) - ix(rtab)); if (!d) return; rtab = k; rshow(); const root = $('#gp-report'), y = root.getBoundingClientRect().top; if (!quiet) { if (y < 50) scrollBy({ top: y - 56, behavior: 'instant' }); root.querySelectorAll('[data-p].now').forEach((e) => window.UI?.swap(e, d)); } const b = root.querySelector(`[data-rt=${k}]`), t = b.parentNode; t.scrollTo({ left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
+document.addEventListener('click', (e) => { if (e.target.closest?.('[data-g2jump]') && rtab === 'les') rgo('cmp', true); }, true); // '플레이어에서 이 장면 보기'는 비교 갈래로 옮긴 뒤 그 장면으로
+const _show = gShow; let gwas = null; gShow = function () { _show(); const o = GSTEPS.map((x) => x[0]), d = gwas == null ? 0 : Math.sign(o.indexOf(G.step) - o.indexOf(gwas)); if (d) { window.UI?.swap($('#gp-' + G.step), d); if (scrollY > 0) scrollTo(0, 0); } gwas = G.step; };
+
 // ---------------------------------------------------------------- 4. 영상·썸네일
 const NAMES = { long: '롱폼(가로)', short: '숏폼(세로)' }, nice = (n) => n.startsWith('thumb') ? `썸네일 ${n.includes('short') ? '세로' : '가로'}` : NAMES[n.split('_')[1]] || n;
 async function shareOut(name) {
@@ -85,7 +102,9 @@ async function history_() {
     <div class="hist">${R.slice().reverse().map((r) => `<button data-open="${r.id}"><b>${Math.round(r.total)}</b><span>${esc(r.title)}<small>${esc(r.date)} · ${esc(r.club)} · 등급 ${esc(r.grade)}</small></span></button>`).join('') || '<p class="muted">분석한 스윙이 아직 없습니다.</p>'}</div>`);
   $$('[data-open]').forEach((b) => b.onclick = guard(async () => { closeSheet(); G.sid = b.dataset.open; await gLoad(); G.step = 'report'; gShow(); }));
 }
-const sheet = (h) => { $('#sheetB').innerHTML = h; $('#sheet').showModal(); }, closeSheet = () => $('#sheet').close();
+const SHT = window.UI?.sheet({ box: $('#sheet'), card: $('#sheet'), dim: $('#sheet'), hide: () => $('#sheet').close(), isOpen: () => $('#sheet').open });
+const sheet = (h) => { $('#sheetB').innerHTML = h; if (!$('#sheet').open) $('#sheet').showModal(); SHT?.open(); }, closeSheet = () => { if (SHT) SHT.close(); else $('#sheet').close(); };
+$('#sheet').addEventListener('click', (e) => { if (e.target === e.currentTarget && e.clientY < e.currentTarget.getBoundingClientRect().top) closeSheet(); });
 document.addEventListener('click', (e) => { const t = e.target.closest('[data-goto]'); if (t?.dataset.goto === 'records') guard(history_)(); });
 $('#sheetX').onclick = closeSheet; $('#hist').onclick = guard(history_); $('#jobX').onclick = stopJob;
 $('#info').onclick = guard(async () => {
@@ -107,5 +126,5 @@ const _start = startJob; startJob = (kind, work) => _start(kind, async () => { c
     try { const r = await navigator.serviceWorker.register('sw.js'); if (!crossOriginIsolated) { const w = r.installing || r.waiting; if (!r.active && w) await new Promise((ok) => { w.onstatechange = () => { if (w.state === 'activated' || w.state === 'redundant') ok(); }; setTimeout(ok, 30000); }); if (re()) return; } } catch (e) { console.warn(e); }
   }
   navigator.storage?.persist?.().catch(() => {});
-  try { S.view = 'golf'; await gEnter(); if (!G.data && G.prof) await newSwing(); else if (G.data?.report) { G.step = 'report'; gShow(); } else if (G.prof) { G.step = 'video'; gShow(); } $('#boot').remove(); keepLast(); } catch (e) { bad(e.message + ' 앱을 닫았다 다시 열어 주세요.'); }
+  try { S.view = 'golf'; await gEnter(); if (!G.data && G.prof) await newSwing(); else if (G.data?.report) { G.step = 'report'; gShow(); } else if (G.prof) { G.step = 'video'; gShow(); } const bt = $('#boot'); if (window.UI && !UI.still()) bt.animate([{ opacity: 1 }, { opacity: 0 }], 260).onfinish = () => bt.remove(); else bt.remove(); setTimeout(() => bt.remove(), 500); keepLast(); } catch (e) { bad(e.message + ' 앱을 닫았다 다시 열어 주세요.'); }
 })();

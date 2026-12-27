@@ -14,6 +14,7 @@
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-Bold.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0-00FF,U+2013,U+2212}
 @view-transition{navigation:auto}
 :root{color-scheme:dark;--bg:#081226;--s1:#0f1c38;--s2:#16264a;--s3:#1f335f;--well:#040c1d;--accent:#ff9a2e;--on-accent:#1a0f00;--blue:#2f6bff;--line2:rgba(255,255,255,.18);--r4:28px;
+  --play:#0e7450;--learn:#e7d6ac;--learn-ink:#2a2110; /* 갈래의 재질: 페어웨이, 벙커 모래 */
   --num:"Barlow Condensed",-apple-system,system-ui,"Apple SD Gothic Neo",sans-serif;
   --bg2:#0f1c38;--glass:rgba(15,28,56,.66);--glass2:rgba(31,51,95,.7);--edge:rgba(255,255,255,.18);--fg:#f2f5fb;--mut:#9fb0d0;
   --acc:#4da3ff;--acc2:#9dbcff;--deep:#2f6bff;--cyan:#6fe0ff;--hot:#ff5d6c;--ok:#31d0a0;--gold:#ffd166;--line:rgba(255,255,255,.1);--card:rgba(22,38,74,.8)}
@@ -150,27 +151,34 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
 .home .lock{display:flex;gap:8px;color:var(--mut);font-size:14px;line-height:1.5;margin:12px 2px 0}.home .lock .lic{width:16px;height:16px;margin:3px 0 0;color:var(--ok)}
 .home .msg{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,209,102,.12);box-shadow:inset 0 0 0 1px rgba(255,209,102,.4);font-size:15px;line-height:1.5}.home .msg button{display:block;margin-top:10px;background:var(--s2)}
 .home :focus-visible,.gohome:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-/* 휴대폰 앱 홈 공통: 두 갈래 카드(.door). 색·글꼴 변수는 탁구 앱 v0.21 style.css의 :root 그대로 쓴다.
-   규칙: 주황(.big)은 '이어서 하기'가 있을 때 그것 하나만. 카드는 주황 단추로 만들지 않는다.
-   실전(경기 영상·골프 캐디) = 파란 판(.play), 레슨 = 남색 판에 주황 궤적(.learn). 그림은 카드 오른쪽 위, 글은 왼쪽 아래. */
-.doors{display:grid;gap:12px;margin:14px 0 6px}
-.door{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:clamp(176px,25vh,232px);padding:18px 20px;border:0;border-radius:var(--r4);overflow:hidden;isolation:isolate;text-align:left;text-decoration:none;color:#fff;box-shadow:inset 0 0 0 1px var(--line2);transition:transform .12s,filter .16s}
-.door:active{transform:scale(.98);filter:brightness(1.1)}
-.door.play{background:linear-gradient(160deg,#3b7bff,#1b49b8)}.door.learn{background:linear-gradient(160deg,var(--s3),var(--s1))}
-.door>svg.art{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.door::before{content:"";position:absolute;inset:22% 0 0;z-index:-1;background:linear-gradient(to bottom,transparent,rgba(6,15,36,.74) 48%,rgba(6,15,36,.9))}
-.door b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
-.door span{margin-top:3px;font-size:15px;line-height:1.4;color:#dbe6ff}
-.door em{display:flex;align-items:center;gap:7px;margin-top:9px;font-style:normal;font-size:14px;font-weight:600;color:#fff}.door em i{font:700 22px/1 var(--num);font-style:normal}
-.door>.ic{position:absolute;right:16px;bottom:18px;width:26px;height:26px}
+/* 휴대폰 앱 홈 공통: 두 갈래 카드(.door)와 다음 화면의 머리판(.hero). 색·글꼴 변수는 탁구 앱 style.css의 :root를 따른다.
+   규칙: 카드 전체가 그 갈래의 재질이다. --play(실전)·--learn(레슨)·--learn-ink는 앱이 정한다. 탁구 = 탁구대·러버, 골프 = 페어웨이·벙커 모래.
+   누르면 카드가 다음 화면의 머리판으로 이어진다(ui.js vt). 주황(.big)은 '이어서 하기'가 있을 때 그것 하나만. */
+.doors{display:grid;gap:14px;margin:14px 0 6px}
+.door,.hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;padding:20px 22px;border:0;border-radius:var(--r4);overflow:hidden;isolation:isolate;text-align:left;text-decoration:none;color:#fff;box-shadow:none}
+.door{min-height:clamp(188px,28vh,262px);transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .16s}.hero{min-height:178px;margin:4px 0 16px}
+.door:active{transform:scale(.975);filter:brightness(1.07)}
+.door.play,.hero.play{background:var(--play)}.door.learn,.hero.learn{background:var(--learn);color:var(--learn-ink)}
+.door>svg.art,.hero svg.art{position:absolute;inset:0;width:100%;height:100%;z-index:-2;-webkit-mask-image:linear-gradient(to bottom,#000 40%,transparent 74%);mask-image:linear-gradient(to bottom,#000 40%,transparent 74%)}
+.door b{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.hero .ask{margin:0;font-size:24px}
+.door span{margin-top:4px;padding-right:44px;font-size:15px;line-height:1.4;font-weight:500}
+.door em{display:flex;align-items:center;gap:7px;margin-top:10px;font-style:normal;font-size:14px;font-weight:700}.door em i{font:700 24px/1 var(--num);font-style:normal}
+.door>.ic{position:absolute;right:18px;bottom:20px;width:26px;height:26px}
 .door.off{filter:saturate(.35) brightness(.8)}
-@media(orientation:landscape) and (min-width:560px){.doors{grid-template-columns:1fr 1fr}}
+@media(orientation:landscape) and (min-width:560px){.doors{grid-template-columns:1fr 1fr}.door em{display:none}}
 .door:focus-visible{outline:3px solid var(--warn,#ffd166);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.door{transition:none}}
-.door span{padding-right:30px}.door>svg.art{-webkit-mask-image:linear-gradient(to bottom,#000 36%,transparent 70%);mask-image:linear-gradient(to bottom,#000 36%,transparent 70%)}
-@media(orientation:landscape) and (min-width:560px){.door em{display:none}}
-
 @media(prefers-reduced-motion:no-preference){.door .fly{stroke-dasharray:100;animation:doorfly 1.5s .15s cubic-bezier(.45,0,.3,1) backwards}@keyframes doorfly{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}}
+/* 카드가 다음 화면으로 커진다(페이지 사이). 캐디에서는 지도 전체가 그 자리다 */
+.mapw{view-transition-name:panel}::view-transition-group(panel){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.85,.2,1)}::view-transition-old(panel),::view-transition-new(panel){height:100%;width:100%;object-fit:cover;overflow:clip;animation-duration:.26s}
+/* 고른 칸이 미끄러지는 단추 줄(ui.js) */
+.seg{position:relative;isolation:isolate;gap:2px;padding:4px;border-radius:14px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line)}.seg button{border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;min-height:42px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);transition:color .2s}.seg button.on{background:var(--blue);color:#fff}
+.slid::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--tw);height:var(--th);transform:translate(var(--tx),var(--ty));border-radius:10px;background:var(--blue);transition:transform .34s cubic-bezier(.2,.9,.25,1.08),width .34s cubic-bezier(.2,.9,.25,1)}.slid.new::before{transition:none}.seg.slid button.on{background:none}
+/* 아래 창: 끌어내려 닫기는 ui.js */
+.ui .sheet{transition:none;overscroll-behavior:contain}.sheet:focus{outline:none}.sheet::before{margin:0 auto 14px}.dim{display:block;opacity:0;pointer-events:none;transition:opacity .22s}.dim.on{opacity:1;pointer-events:auto}
+/* 홀 고르기: 그 홀의 실제 모양 */
+.hgrid button{position:relative;height:118px;padding:8px 10px;align-items:flex-start;justify-content:space-between;overflow:hidden;background:#123f33;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}.hgrid button svg{position:absolute;right:6px;top:6px;width:52%;height:106px}.hgrid button b{position:relative;font:700 30px/1 var(--num)}.hgrid button small{position:relative;font-size:12px;font-weight:600;opacity:.95;text-align:left}.hgrid button.on{background:#0e7450;box-shadow:inset 0 0 0 3px #fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01s!important}}
 </style>
 </head>
 <body>
@@ -2091,6 +2099,64 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
   root.CaddieGPS = { create, snapInside, fuse, enu, unenu, DEF, version: 2 };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>/* 휴대폰 앱 공통 움직임 (탁구·골프 캐디·스윙 레슨이 같은 파일을 쓴다).
+   움직임 참고: Open UI(github.com/21ar/open-ui) 사례와 open-ui-animations 스킬(MIT). 코드는 새로 썼다.
+   규칙: 누른 자리에서 이어지게, 빠르게 다시 누르면 마지막 것만, '움직임 줄이기'를 켜면 바로 바뀐다. */
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)'), root = document.documentElement, EASE = 'cubic-bezier(.2,.8,.2,1)';
+  const still = () => calm.matches, turned = () => root.classList.contains('turned');
+  let cur = null, named = [];
+  const clear = () => { for (const e of named) e.style.viewTransitionName = ''; named = []; };
+  const name = (e) => { if (e) { e.style.viewTransitionName = 'panel'; named.push(e); } };
+  /** 누른 것(from)이 다음 화면의 자리(to)로 커진다. 지원하지 않는 휴대폰에서는 바로 바뀐다 */
+  function vt(change, from, to) {
+    if (!document.startViewTransition || still() || turned() || document.hidden) { change(); return; }
+    cur?.skipTransition(); clear(); name(from?.());
+    let t; try { t = cur = document.startViewTransition(() => { clear(); change(); name(to?.()); }); } catch { clear(); change(); return; }
+    t.ready?.catch(() => {}); t.updateCallbackDone?.catch((e) => console.error(e)); t.finished.catch(() => {}).finally(() => { if (cur === t) { cur = null; clear(); } });
+  }
+
+  /* 고른 칸 바탕이 옆으로 미끄러진다: .seg와 .tabs. 요소를 더하지 않고 CSS 변수만 바꾼다 */
+  const Q = '.seg,.tabs', seen = new WeakSet(), wait = new Set(); let raf = 0;
+  const place = (g) => { const b = g.querySelector(':scope>.on'); if (!b || !b.offsetWidth) { g.classList.remove('slid'); return; } g.style.setProperty('--tx', b.offsetLeft + 'px'); g.style.setProperty('--ty', b.offsetTop + 'px'); g.style.setProperty('--tw', b.offsetWidth + 'px'); g.style.setProperty('--th', b.offsetHeight + 'px'); if (!g.classList.contains('slid')) { g.classList.add('slid', 'new'); requestAnimationFrame(() => requestAnimationFrame(() => g.classList.remove('new'))); } };
+  const ro = window.ResizeObserver && new ResizeObserver((l) => { for (const e of l) ask(e.target); });
+  const ask = (g) => { if (!seen.has(g)) { seen.add(g); ro?.observe(g); } wait.add(g); raf ||= requestAnimationFrame(() => { raf = 0; for (const x of wait) if (x.isConnected) place(x); wait.clear(); }); };
+  const scan = (n) => { if (n.nodeType !== 1) return; if (n.matches(Q)) ask(n); n.querySelectorAll(Q).forEach(ask); };
+  new MutationObserver((l) => { for (const m of l) { if (m.type === 'attributes') { const p = m.target.parentElement; if (p?.matches(Q)) ask(p); } else { const g = m.target.closest?.(Q); if (g) ask(g); m.addedNodes.forEach(scan); } } }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  scan(root);
+
+  /** 숫자가 0에서 올라온다. 글자가 섞인 값(예: 11 : 7)은 그대로 둔다 */
+  function count(list, ms = 620) {
+    if (still()) return; for (const e of list) { const m = /^(\d+(?:\.(\d+))?)(\D{0,4})$/.exec(e.textContent.trim()); if (!m || e.children.length) continue; const v = +m[1], d = m[2]?.length || 0, end = e.textContent, t0 = performance.now(); if (!v) continue;
+      const f = (t) => { if (!e.isConnected) return; const u = Math.min(1, (t - t0) / ms), k = 1 - (1 - u) ** 4; e.textContent = u < 1 ? (v * k).toFixed(d) + m[3] : end; if (u < 1) requestAnimationFrame(f); }; f(t0); }
+  }
+  /** 숫자가 크게 바뀔 때만 굴러서 바뀐다(거리판). 마지막으로 부른 값이 남는다 */
+  function roll(e, v) { const to = Number(v), from = Number(e.textContent); cancelAnimationFrame(e._r); if (still() || v === '' || !Number.isFinite(to) || !Number.isFinite(from) || Math.abs(to - from) < 8 || document.hidden) { e.textContent = v; return; } const t0 = performance.now(), f = (t) => { const u = Math.max(0, Math.min(1, (t - t0) / 420)); e.textContent = Math.round(from + (to - from) * (1 - (1 - u) ** 3)); if (u < 1) e._r = requestAnimationFrame(f); }; e._r = requestAnimationFrame(f); }
+  /** 내용이 바뀐 방향(-1 왼쪽, 1 오른쪽)에서 들어온다 */
+  function swap(e, dir = 0) { if (still() || !e?.animate) return; e.getAnimations().forEach((a) => a.cancel()); e.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE }); }
+
+  /** 아래에서 올라오는 창: 끌어내려 닫기, 닫히는 움직임, 초점 가두기와 되돌리기.
+      box 전체 창, card 움직이는 판, dim 어두운 바탕(따로 있으면), hide 실제로 숨기는 함수 */
+  function sheet({ box, card, dim, hide, isOpen, start }) {
+    let an = null, back = null, token = 0; const shade = dim || box, H = () => card.offsetHeight + 24;
+    const stop = () => { an?.forEach((a) => a.cancel()); an = null; card.style.transform = ''; if (shade !== card) shade.style.opacity = ''; };
+    const api = {
+      open() { token++; stop(); const a = document.activeElement; if (a && !card.contains(a) && a !== document.body) back = a; if (!card.hasAttribute('tabindex')) card.tabIndex = -1; card.focus({ preventScroll: true });
+        if (!still() && !turned()) an = [card.animate([{ transform: `translateY(${H()}px)` }, { transform: 'none' }], { duration: 380, easing: EASE }), ...(dim ? [] : [box.animate([{ backgroundColor: 'rgba(2,6,18,0)' }, {}], { duration: 220 })])]; },
+      close(from = 0, v = 0) { const k = ++token, done = () => { if (k !== token) return; stop(); hide(); if (back?.isConnected && back.offsetParent) back.focus({ preventScroll: true }); back = null; }; if (!isOpen()) return; start?.(); if (still() || turned() || !card.animate) return done();
+        an?.forEach((a) => a.cancel()); const ms = Math.max(140, Math.min(260, v > 0.3 ? (H() - from) / v : 240)); an = [card.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${H()}px)` }], { duration: ms, easing: v > 0.3 ? 'linear' : 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })]; if (!dim) an.push(box.animate([{}, { backgroundColor: 'rgba(2,6,18,0)' }], { duration: ms, fill: 'forwards' })); an[0].onfinish = done; setTimeout(done, ms + 120); },
+    };
+    let y0 = 0, x0 = 0, dy = 0, on = 0, last = 0, lt = 0, v = 0;
+    card.addEventListener('touchstart', (e) => { on = 0; if (e.touches.length > 1 || turned() || e.target.closest('input,select,textarea,canvas')) return; const t = e.touches[0]; y0 = last = t.clientY; x0 = t.clientX; lt = e.timeStamp; dy = v = 0; let p = e.target, top = true; for (; p && p !== card.parentNode; p = p.parentNode) if (p.scrollTop > 0) top = false; on = top ? 1 : 0; }, { passive: true });
+    card.addEventListener('touchmove', (e) => { if (!on) return; const t = e.touches[0], d = t.clientY - y0; if (on === 1) { if (Math.abs(d) < 8 && Math.abs(t.clientX - x0) < 8) return; if (d < 8 || Math.abs(t.clientX - x0) > d) { on = 0; return; } on = 2; y0 = t.clientY; an?.forEach((a) => a.cancel()); } if (e.cancelable) e.preventDefault(); dy = Math.max(0, t.clientY - y0); if (e.timeStamp > lt) v = 0.6 * v + 0.4 * (t.clientY - last) / (e.timeStamp - lt); last = t.clientY; lt = e.timeStamp; card.style.transform = `translateY(${dy}px)`; }, { passive: false });
+    const up = () => { if (on !== 2) { on = 0; return; } on = 0; const d = dy; card.style.transform = ''; if (d > Math.min(140, H() * 0.35) || (v > 0.55 && d > 24)) api.close(d, v); else if (!still()) an = [card.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 260, easing: EASE })]; };
+    card.addEventListener('touchend', up); card.addEventListener('touchcancel', () => { v = 0; dy = Math.min(dy, 20); up(); });
+    document.addEventListener('keydown', (e) => { if (!isOpen()) return; if (e.key === 'Escape') { e.preventDefault(); api.close(); } else if (e.key === 'Tab') { const f = [...card.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent); if (!f.length) return; const a = document.activeElement, out = !card.contains(a); if (e.shiftKey ? a === f[0] || a === card || out : a === f[f.length - 1] || out) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } } });
+    return api;
+  }
+  root.classList.add('ui'); window.UI = { vt, count, roll, swap, sheet, still, place: ask };
+})();
+</script>
 <script>
 // 앱 껍데기 모드(https 주소에 올린 버전): 코스 자료는 휴대폰 안(localStorage)에만 둔다.
 (function () {
@@ -2187,26 +2253,37 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     try { const c = new AbortController(), t = setTimeout(() => c.abort(), 5000), r = await fetch('swing/index.html', { method: 'HEAD', cache: 'no-store', signal: c.signal }); clearTimeout(t); return r.ok ? 'ok' : r.status === 404 ? 'none' : 'off'; } catch (e) { return 'off'; }
   };
   const lessonSaved = async () => { try { return (await caches.keys()).some((k) => k.startsWith('gswing-app-')); } catch (e) { return false; } };
+  /** 코스 자료로 그리는 홀 모양(위에서 본 그림). 티에서 그린 쪽이 위(가로로 쓰면 오른쪽)로 가게 돌린다. 자료가 모자라면 빈 글 */
+  window.__holeArt = (h, W, H, o = {}) => {
+    try {
+      const g = h.greens && h.greens[0]; if (!g || !g.poly || g.poly.length < 3 || !h.tee) return ''; const la = h.tee[0], lo = h.tee[1], kx = 111320 * Math.cos(la * Math.PI / 180), E = (p) => [(p[1] - lo) * kx, (p[0] - la) * 110540], c = E(g.pin || g.poly[0]), L = Math.hypot(c[0], c[1]); if (L < 30) return '';
+      const u = [c[0] / L, c[1] / L], T = (p) => { const q = E(p), a = q[0] * u[0] + q[1] * u[1], b = q[0] * u[1] - q[1] * u[0]; return o.wide ? [a, b] : [b, -a]; };
+      const F = (h.fairways || []).map((r) => r.map(T)), G = g.poly.map(T), all = [[0, 0], ...G, ...F.flat()], xs = all.map((p) => p[0]), ys = all.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min(W / (x1 - x0 || 1), H / (y1 - y0 || 1)), X = (p) => [(p[0] - (x0 + x1) / 2) * k + W / 2, (p[1] - (y0 + y1) / 2) * k + H / 2], P = (r) => 'M' + r.map((p) => X(p).map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
+      const pin = X(T(g.pin || g.poly[0])), t = X([0, 0]), in_ = (r) => { const q = r.map((p) => X(T(p))); return q.every((p) => p[0] > -6 && p[0] < W + 6 && p[1] > -6 && p[1] < H + 6) ? 'M' + q.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z' : ''; }, z = o.wide ? 1.7 : 1;
+      return (F.length ? `<path d="${F.map(P).join('')}" fill="#4fbf7d"/>` : `<path d="M${t}L${pin}" stroke="#4fbf7d" stroke-width="${9 * z}" stroke-linecap="round" fill="none"/>`) + `<path d="${(h.water || []).map(in_).join('')}" fill="#4da3ff"/><path d="${(h.bunkers || []).map(in_).join('')}" fill="#f4e3b4"/><path d="${P(G)}" fill="#a6f0c0" stroke="#a6f0c0" stroke-width="${z}"/>`
+        + (o.fly ? `<path class="fly" pathLength="100" d="M${t}Q${(t[0] + pin[0]) / 2} ${Math.min(t[1], pin[1]) - 74} ${pin}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>` : '') + `<circle cx="${t[0]}" cy="${t[1]}" r="${2.6 * z}" fill="#fff"/><path d="M${pin}v${-13 * z}l${8 * z} ${3.2 * z}l${-8 * z} ${3.2 * z}" fill="#ff5d6c" stroke="#fff" stroke-width="${1.1 * z}" stroke-linejoin="round"/>`;
+    } catch (e) { return ''; }
+  };
   const roundNow = () => {        // 14시간 안에 쓰던 라운드(캐디의 '이어 쓰기'와 같은 기준)
     try {
       const C = window.__PACK.course, c = JSON.parse(localStorage.getItem('sascaddie_curkey_' + C.id)); if (Date.now() - c.t > 14 * 3600e3) return null;
       const o = JSON.parse(localStorage.getItem(c.k)), n = Object.keys(o.scores || {}).length; if (!n && !(o.shots || []).length) return null; if (n >= C.holes.length) return null;
-      const h = C.holes[o.hole] || C.holes[0]; return { name: C.name, hole: (h.course ? h.course.replace(/코스/, '').trim() + ' ' : '') + h.num + '번 홀', n };
+      const h = C.holes[o.hole] || C.holes[0]; return { h, name: C.name, hole: (h.course ? h.course.replace(/코스/, '').trim() + ' ' : '') + h.num + '번 홀', n };
     } catch (e) { return null; }
   };
   window.__homeUI = function () {
     const box = document.createElement('div'), L = lib(), P = window.__PACK, R = roundNow(); let last = null; try { last = JSON.parse(localStorage.getItem('gs_last') || 'null'); } catch (e) {}
-    box.className = 'home'; box.id = 'homeUI';
+    box.className = 'home'; box.id = 'homeUI'; const HA = P && P.course && ((R && R.h) || P.course.holes.find((h) => (h.fairways || []).length) || P.course.holes[0]), art = HA ? window.__holeArt(HA, 268, 72, { wide: 1, fly: 1 }) : '';
     box.innerHTML = `<div class="homein"><h1>골프</h1><h2 class="ask">오늘은 무엇을 할까요?</h2>
       ${R ? `<a class="go" id="hResume" href="./?caddie">${LIC.play}<span>라운드 이어서 하기<small>${esc(R.name)} · ${esc(R.hole)}</small></span></a>` : ''}
       <div class="doors">
-        <a class="door play" id="hCaddie" href="./?caddie"><svg class="art" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-10 0H370V70C300 96 250 60 180 78S50 60-10 92z" fill="#0c2f86" opacity=".45"/><path d="M58 214C70 150 150 150 190 118S232 58 288 50 344 78 318 100 236 122 206 156 176 200 168 214z" fill="#2fa67f"/><path d="M92 214C104 166 170 160 206 128S250 74 288 68" fill="none" stroke="#5fd3a6" stroke-width="13" stroke-linecap="round" opacity=".45"/><ellipse cx="290" cy="70" rx="35" ry="19" fill="#7be8bd"/><path d="M236 92q14-11 25 0t-8 12-17-12zM318 104q13-7 20 2t-10 10-10-12z" fill="#f4e3b4"/><path d="M294 70V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M294 24l26 9-26 9z" fill="#ff5d6c"/><path class="fly" pathLength="100" d="M120 190Q178 6 290 68" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".95"/><circle cx="120" cy="190" r="5.5" fill="#fff"/></svg>
+        <a class="door play" id="hCaddie" href="./?caddie"><svg class="art" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="mow" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="28" height="56" fill="#fff" opacity=".055"/></pattern></defs><rect width="360" height="200" fill="url(#mow)"/>${art ? `<g transform="translate(46 34)">${art}</g>` : '<g transform="translate(0 -16)"><path d="M52 104C92 60 150 112 204 84S262 44 300 52 326 88 296 96 226 128 176 128 70 140 52 104z" fill="#4fbf7d"/><ellipse cx="288" cy="72" rx="30" ry="18" fill="#a6f0c0"/><path d="M232 100q14-11 25 0t-8 12-17-12z" fill="#f4e3b4"/><path class="fly" pathLength="100" d="M74 108Q180 -34 288 70" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="74" cy="108" r="4.5" fill="#fff"/><path d="M288 72V40l18 7-18 7" fill="#ff5d6c" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>'}</svg>
           <b>골프 캐디</b><span>남은 거리와 클럽, 공략을 GPS로 안내합니다</span><em>${P && P.course ? esc(P.course.name) + (L.length > 1 ? ` 외 <i>${L.length - 1}</i>곳` : '') : L.length ? `저장된 골프장 <i>${L.length}</i>곳` : '골프장부터 고릅니다'}</em>${LIC.next}</a>
-        <a class="door learn" id="hLesson" href="swing/"><svg class="art" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="262" cy="172" rx="82" ry="8" fill="#000" opacity=".3"/><path class="fly" pathLength="100" d="M214 158C136 134 146 14 250 14 330 14 352 74 330 116" fill="none" stroke="#ff9a2e" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#6fe0ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><path d="M268 70L262 116 246 142 244 170M262 116L282 140 286 170M268 70L240 90 226 112"/></g><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M260 70L256 116 238 142 236 170M256 116L276 140 280 170M260 70L238 96 228 118M260 70L250 98 228 118"/><path d="M228 118L214 158" stroke-width="3"/></g><circle cx="264" cy="50" r="11" fill="#fff"/><path d="M214 158l-9 3" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="198" cy="166" r="4.5" fill="#fff"/></svg>
-          <b>스윙 레슨</b><span>스윙 영상으로 자세를 분석하고 연습법을 알려 줍니다</span><em id="hLs">${last && last.t != null ? `최근 점수 <i>${Math.round(last.t)}</i>점${last.d ? ' · ' + esc(String(last.d).slice(5, 10).replace('-', '/')) : ''}` : '스윙 영상 하나로 시작합니다'}</em>${LIC.next}</a>
+        <a class="door learn" id="hLesson" href="swing/"><svg class="art" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#b99a56" stroke-width="1.6" opacity=".5"><path d="M-20 22Q90 58 190 24T390 34M-20 38Q90 74 190 40T390 50M-20 54Q90 90 190 56T390 66M-20 70Q90 106 190 72T390 82M-20 86Q90 122 190 88T390 98M-20 102Q90 138 190 104T390 114M-20 118Q90 154 190 120T390 130M-20 6Q90 42 190 8T390 18"/></g><g transform="translate(52 4) scale(.8)"><path class="fly" pathLength="100" d="M214 158C136 134 146 14 250 14 330 14 352 74 330 116" fill="none" stroke="#d95a00" stroke-width="6" stroke-linecap="round"/><g fill="none" stroke="#2a2110" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M260 70L256 116 238 142 236 170M256 116L276 140 280 170M260 70L238 96 228 118M260 70L250 98 228 118"/><path d="M228 118L214 158" stroke-width="3.4"/></g><circle cx="264" cy="48" r="12" fill="#2a2110"/></g></svg>
+          <b>스윙 레슨</b><span>자세를 분석하고 연습법을 알려 줍니다</span><em id="hLs">${last && last.t != null ? `최근 점수 <i>${Math.round(last.t)}</i>점${last.d ? ' · ' + esc(String(last.d).slice(5, 10).replace('-', '/')) : ''}` : '스윙 영상 하나로 시작합니다'}</em>${LIC.next}</a>
       </div><div id="hMsg" role="status"></div>
       <p class="lock">${LIC.lock}<span>스윙 영상은 이 휴대폰 안에서만 분석하고, 어디에도 올리지 않습니다.</span></p></div>`;
-    document.body.appendChild(box);
+    document.body.appendChild(box); const grow = (e) => { document.querySelector('.mapw').style.viewTransitionName = 'none'; e.style.viewTransitionName = 'panel'; }; box.querySelector('#hCaddie').addEventListener('click', (e) => grow(e.currentTarget)); const go2 = () => { grow(door); location.href = 'swing/'; };
     const door = box.querySelector('#hLesson'), msg = box.querySelector('#hMsg');
     const show = (st, tell) => {
       door.classList.toggle('off', st !== 'ok'); if (st === 'ok') { msg.innerHTML = ''; return; }
@@ -2215,7 +2292,7 @@ input,select{font:inherit;background:rgba(5,12,30,.6);color:var(--fg);border:1px
     };
     const check = async () => { const s = await lessonState(); return s === 'off' && await lessonSaved() ? 'ok' : s; };
     let ck = check(); ck.then((s) => show(s, false));
-    door.onclick = async (e) => { e.preventDefault(); const s = await ck; if (s === 'ok') { location.href = 'swing/'; return; } ck = check(); const s2 = await ck; if (s2 === 'ok') location.href = 'swing/'; else show(s2, true); };
+    door.onclick = async (e) => { e.preventDefault(); const s = await ck; if (s === 'ok') { go2(); return; } ck = check(); const s2 = await ck; if (s2 === 'ok') go2(); else show(s2, true); };
   };
   // 드라이브 바로 저장 연결 코드: base64url(JSON {u: Apps Script 주소, k: 암호}) — 주소 끝 #drive=코드 로 열면 이 폰에 저장
   window.__driveCode = function (t) {
@@ -2281,6 +2358,7 @@ const VZ = { z: 1, p: [0, 0] };
 function resetZoom() { VZ.z = 1; VZ.p = [0, 0]; }
 const toast = (t) => { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2600); };
 const m = (v) => (v == null || !isFinite(v) ? '-' : Math.round(v));
+const UI = window.UI, roll = (q, v) => { const e = $(q); if (UI) UI.roll(e, v); else e.textContent = v; };      // 홀이 바뀌면 숫자가 굴러 바뀐다. 걷는 동안의 작은 변화는 바로
 
 function cond() { const w = ST.weather || {}; return E.conditions(w, C.meta, { firmness: (ST.over || {}).firm || w.firmness, windSpeed: (ST.over || {}).wind, windDir: (ST.over || {}).dir, rain: (ST.over || {}).rain, firmUser: !!(ST.over || {}).firm }); }
 const TEECOL = { black: ['블랙', '#111'], blue: ['블루', '#2f6bff'], white: ['화이트', '#fff'], gold: ['골드', '#e3b341'], red: ['레드', '#ff4d5e'] };
@@ -2314,7 +2392,7 @@ function update() {
   if (!b) b = H.tee.slice();
   ball = b;
   const I = E.holeInfo(H, b[0], b[1]);
-  $('#dF').textContent = (I.front != null && I.front < 0 ? '그린' : m(I.front)); $('#dP').textContent = m(I.toPin); $('#dB').textContent = m(I.back);
+  roll('#dF', I.front != null && I.front < 0 ? '그린' : m(I.front)); roll('#dP', m(I.toPin)); roll('#dB', m(I.back));
   $('#dPl').innerHTML = getPin(H0()) ? '핀까지' : '그린 중앙<span class="tag">홀컵 미지정</span>';
   const L = lieOf(H, b);
   const ux = -b[0] / (I.toPin || 1), uy = -b[1] / (I.toPin || 1);
@@ -2629,7 +2707,7 @@ function holeIntro() {
   if (res && res.phase === 'tee') { const B = adviceBubs(); if (B.length) { B[0].say = intro + ' ' + B[0].say; showBubs(B); return; } }
   showBubs([{ p: [0, 0], k: 'grn', t: `${h.num}번 홀 · 파 ${h.par || '?'}`, s: `${Math.round(g.length)}m`, say: intro }]);
 }
-const goHole = (k, why) => { const from = ST.hole; ST.hole = (ST.hole + k + C.holes.length) % C.holes.length; ball = null; lie = 'tee'; VIEW = null; resetZoom(); tgReset(); clearBubs(); save(); update(); if (ST.voice) holeIntro();
+const goHole = (k, why) => { const from = ST.hole; ST.hole = (ST.hole + k + C.holes.length) % C.holes.length; ball = null; lie = 'tee'; VIEW = null; resetZoom(); tgReset(); clearBubs(); save(); update(); if (UI && k) { const d = Math.sign(k); UI.swap($('.mapw'), d * 2); UI.swap($('.top .h'), d); } if (ST.voice) holeIntro();
   hideNudge(); if (k === 1 || why === 'gps') { const f = C.holes[from]; if (f && ST.scores[hk(f)] == null && (shotsOf(f).length || ST.tees[hk(f)] || why === 'gps')) nudge(from); } };
 // 홀 고르기: 코스 분류(9홀 묶음) 드롭다운 + 그 묶음의 홀 단추 — 36홀 코스에서 ‹ › 를 여러 번 누르지 않게
 function holeGroups() {
@@ -2643,7 +2721,7 @@ function holeSheet(gi) {
   const G = holeGroups(); if (gi == null) gi = G.findIndex((g) => g.idx.includes(ST.hole)); if (gi < 0 || !G[gi]) gi = 0;
   sheet(`<h3>홀 고르기 <small class="note">${esc0(C.name)}</small></h3>
     ${G.length > 1 ? `<select id="hgSel" class="hgsel" aria-label="코스 분류 고르기">${G.map((g, i) => `<option value="${i}" ${i === gi ? 'selected' : ''}>${esc0(g.label)}</option>`).join('')}</select>` : ''}
-    <div class="hgrid">${G[gi].idx.map((i) => { const h = C.holes[i], sc = ST.scores[hk(h)]; return `<button data-h="${i}" class="${i === ST.hole ? 'on' : ''}"><b>${h.num}</b><small>파${h.par || '?'}${sc != null ? ' · ' + sc + '타' : ''}</small></button>`; }).join('')}</div>
+    <div class="hgrid">${G[gi].idx.map((i) => { const h = C.holes[i], sc = ST.scores[hk(h)]; return `<button data-h="${i}" class="${i === ST.hole ? 'on' : ''}"><svg viewBox="0 0 60 106" aria-hidden="true">${window.__holeArt(h, 48, 84) ? `<g transform="translate(5 16)">${window.__holeArt(h, 48, 84)}</g>` : ''}</svg><b>${h.num}</b><small>파${h.par || '?'}${sc != null ? ' · ' + sc + '타' : ''}</small></button>`; }).join('')}</div>
     <p class="note">라운드 중에는 다음 홀 티에 가면 자동으로 넘어갑니다(메뉴에서 끌 수 있음).</p>`, () => {
     if ($('#hgSel')) $('#hgSel').onchange = (e) => holeSheet(+e.target.value);
     document.querySelectorAll('#sheet [data-h]').forEach((b) => b.onclick = () => { const k = +b.dataset.h - ST.hole; close(); if (k) goHole(k, 'pick'); });
@@ -3095,8 +3173,10 @@ function roundEnd() {
 const esc0 = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // ---- 시트
-function sheet(html, onopen) { $('#sheet').innerHTML = html; $('#sheet').classList.add('on'); $('#dim').classList.add('on'); onopen && onopen(); }
-function close() { $('#sheet').classList.remove('on'); $('#dim').classList.remove('on'); stopTilt(); }
+let SHT = null; const hideSheet = () => { $('#sheet').classList.remove('on'); };
+function sheet(html, onopen) { const e = $('#sheet'), was = e.classList.contains('on') && $('#dim').classList.contains('on'); if (UI) SHT = SHT || UI.sheet({ box: e, card: e, dim: $('#dim'), hide: () => { hideSheet(); $('#dim').classList.remove('on'); stopTilt(); }, isOpen: () => e.classList.contains('on'), start: () => { $('#dim').classList.remove('on'); stopTilt(); } });
+  e.setAttribute('role', 'dialog'); e.innerHTML = html.replace(/[\u{1F300}-\u{1FAFF}\u2601]\uFE0F? (?=\S)/gu, ''); e.classList.add('on'); $('#dim').classList.add('on'); if (SHT && !was) { e.scrollTop = 0; SHT.open(); } onopen && onopen(); }      // 열린 채로 내용만 바꿀 때는 다시 올라오지 않는다
+function close() { $('#dim').classList.remove('on'); if (SHT) SHT.close(); else hideSheet(); stopTilt(); }
 $('#dim').onclick = close;
 // 샷 기록 · 홀 마침 · 전 홀 알림
 $('#bRec').onclick = () => recSheet(ST.hole, 'shot');
