@@ -33,7 +33,7 @@ gRenderReport = function () {
   // 1) 점수 카드 + 2) 플레이어 + 3) 여러 각도 를 맨 위 카드 다음에
   const first = root.querySelector('.card');
   const box = document.createElement('div'); box.id = 'g2top';
-  box.innerHTML = `${g2ScoreCard(r.score)}
+  box.innerHTML = `${g2ScoreCard(r.score)}${g2Body3d(d.analyzed)}
   <div class="card" id="g2player"><div class="rowsb"><h3>🎥 스윙 비교 플레이어 <small class="muted">원본 영상 위에 나(흰 선)·이론 스윙(하늘색, 클럽 포함)·궤적</small></h3><div class="pills" id="g2vtabs"></div></div>
     <div class="g2stage"><video id="g2v" playsinline muted preload="auto"></video><canvas id="g2c"></canvas><div id="g2bub" class="g2bub hidden"></div></div>
     <div class="g2tl" id="g2tl"></div>
@@ -243,7 +243,8 @@ function g2Three() {
   c.onpointermove = (e) => { if (!dn) return; G2.yaw = ((dn[2] + (e.clientX - dn[0]) * 0.5 + 540) % 360) - 180; G2.pitch = Math.max(-10, Math.min(90, dn[3] + (e.clientY - dn[1]) * 0.3)); $('#g2yaw').value = G2.yaw; $('#g2pit').value = G2.pitch; g2Draw3(); };
   c.onpointerup = () => dn = null;
   const src = T.source.map((s) => s === 'face' ? '정면' : '후방').join('+');
-  $('#g2note3').textContent = `내 3D는 ${src} 영상의 같은 단계를 맞춰 만든 근사값입니다.` + (T.approx.includes('z') ? ' 후방 영상이 없어 앞뒤(공 쪽) 깊이는 이론 골격 값으로 채웠습니다 — 옆·위에서 본 모습은 참고만 하세요.' : '') + (T.approx.includes('x') ? ' 정면 영상이 없어 좌우 위치는 이론 골격 값으로 채웠습니다.' : '') + ' 화면을 끌어 돌려 볼 수 있습니다.';
+  $('#g2note3').textContent = (T.source3d ? `내 3D는 ${T.source3d.endsWith('dtl') ? '후방' : '정면'} 영상 한 대에서 3D 몸 모델(탁구 정밀 모드와 같은 모델)로 읽은 자세입니다. 클럽 끝은 근사값입니다.`
+    : `내 3D는 ${src} 영상의 같은 단계를 맞춰 만든 근사값입니다.` + (T.approx.includes('z') ? ' 후방 영상이 없어 앞뒤(공 쪽) 깊이는 이론 골격 값으로 채웠습니다 — 옆·위에서 본 모습은 참고만 하세요.' : '') + (T.approx.includes('x') ? ' 정면 영상이 없어 좌우 위치는 이론 골격 값으로 채웠습니다.' : '')) + ' 화면을 끌어 돌려 볼 수 있습니다.';
   g2Draw3();
 }
 function g2Draw3() {
@@ -414,4 +415,34 @@ function g2Learned(ln) {
   const link = (t, u) => (String(u || '').startsWith('https://') ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>` : esc(t));
   return `<div class="g2learn"><h5>📚 최신 이론 · 참고 영상</h5>${(ln.tips || []).map((t) => `<p>${esc(t.ko)}${t.ref_short ? ` <small class="muted">근거: ${link(t.ref_short, t.ref_url)}</small>` : ''}</p>`).join('')}
     ${(ln.videos || []).length ? `<ul>${ln.videos.map((v) => `<li>▶ ${link(v.title, v.url)} <small class="muted">${esc([v.channel, v.length].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : ''}</div>`;
+}
+
+// ---------------------------------------------------------------- v1.2 3D 팔·손목(탁구 정밀 모드와 같은 몸 모델, PC에서만)
+function g2Body3d(list) {
+  const all = (list || []).filter((a) => a.body3d), vs = all.filter((a) => a.body3d.ok);
+  if (!all.length) return '';
+  const VK = { face: '정면', dtl: '후방' }, EV = [['address', '어드레스'], ['top', '탑'], ['impact', '임팩트']];
+  const fail = all.filter((a) => !a.body3d.ok).map((a) => `<p class="note">${esc(VK[a.view] || a.view)}: 3D 몸을 풀지 못했습니다(${esc(a.body3d.why || '')}). 2D 분석 결과는 그대로입니다.</p>`).join('');
+  if (!vs.length) return `<div class="card" id="g2b3"><h3>🦴 3D 팔·손목</h3>${fail}</div>`;
+  const val = (a, e, k) => { const s = (a.body3d.swings || [])[0] || {}; return (s[e] || {})[k]; };
+  // 영상이 둘이면 평균, 둘이 20° 넘게 다르면 ⚠(카메라 한 대로 깊이를 추정해 생기는 차이)
+  const atLim = (e, k) => vs.some((a) => [e, 'address'].some((ee) => (((((a.body3d.swings || [])[0] || {})[ee] || {}).lim) || []).includes(k)));
+  const cell = (f, e, k) => { const xs = vs.map(f).filter((x) => x != null && isFinite(x)); if (!xs.length) return '-';
+    const m = xs.reduce((p, q) => p + q, 0) / xs.length, bad = xs.length > 1 && Math.max(...xs) - Math.min(...xs) > 20, lim = atLim(e, k);
+    const why = [bad ? '정면·후방 값 ' + xs.map((x) => Math.round(x) + '°').join(' / ') + ' — 차이가 큼' : '', lim ? '가동 범위 끝에 걸린 값(영상만으로 정해지지 않음)' : ''].filter(Boolean).join(' · ');
+    return `<b${why ? ' class="g2warn" title="' + why + '"' : ''}>${Math.round(m)}°${why ? ' ⚠' : ''}</b>`; };
+  const d = (k, sign = 1) => (e) => (a) => { const x = val(a, e, k), x0 = val(a, 'address', k); return x == null || x0 == null ? null : sign * (x - x0); };
+  const raw = (k) => (e) => (a) => val(a, e, k);
+  const rows = [
+    ['앞팔 손목 젖힘 변화(어드레스 대비, +더 젖힘/커핑)', d('lead_wrist_flex', -1), 'lead_wrist_flex', '투어 선수: 탑은 어드레스와 비슷하거나 덜 젖힘, 임팩트는 어드레스보다 평평(덜 젖힘)'],
+    ['앞팔 손목 코킹 변화(어드레스 대비)', d('lead_wrist_dev'), 'lead_wrist_dev', '투어 선수: 탑까지 보통 20~40° 더함'],
+    ['앞팔 아래팔 돌림(+뒤침 / -엎침)', raw('lead_forearm'), 'lead_forearm', '탑에서 많이 뒤침(+)이면 페이스가 열리기 쉬움'],
+    ['앞팔 팔꿈치 굽힘', raw('lead_elbow'), 'lead_elbow', '작을수록 곧게 편 팔'],
+    ['뒷팔 팔꿈치 굽힘', raw('trail_elbow'), 'trail_elbow', '탑에서 흔히 약 90° 안팎'],
+  ];
+  return `<div class="card" id="g2b3"><h3>🦴 3D 팔·손목 <small class="muted">탁구 정밀 모드와 같은 3D 몸 모델(PC 전용) · ${vs.map((a) => VK[a.view] || a.view).join('+')} 영상</small></h3>
+    <table class="g2b3"><tr><th></th>${EV.map(([, k]) => `<th>${k}</th>`).join('')}<th>참고</th></tr>
+      ${rows.map(([k, f, key, r]) => `<tr><td>${esc(k)}</td>${EV.map(([e]) => `<td>${e === 'address' && k.includes('변화') ? '<span class="muted">기준</span>' : cell(f(e), e, key)}</td>`).join('')}<td class="muted">${esc(r)}</td></tr>`).join('')}</table>
+    ${fail}
+    <p class="note">손목·아래팔·어깨 비틀림을 클럽 방향과 함께 스윙 전체에서 한 번에 맞춘 값입니다. 카메라 한 대로 깊이를 추정해 참고용이며, ⚠는 정면·후방 값이 20° 넘게 다르거나 관절 가동 범위 끝에 걸려 믿기 어려운 칸입니다(칸에 마우스를 올리면 이유). 빠른 다운스윙은 흐림 때문에 오차가 커지고, 60fps 이상으로 찍으면 더 정확해집니다. 참고 범위: HackMotion 투어 선수 손목 자료.</p></div>`;
 }

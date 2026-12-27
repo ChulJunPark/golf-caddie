@@ -94,3 +94,10 @@
 .g2learn p { margin: 4px 0; font-size: 13.5px; line-height: 1.55; }
 .g2learn ul { margin: 6px 0 0; padding-left: 4px; list-style: none; font-size: 13px; line-height: 1.6; }
 .g2learn a { color: var(--accent); }
+
+/* v1.2 3D 팔·손목 */
+#v-golf .g2b3 { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 14px; }
+#v-golf .g2b3 th, #v-golf .g2b3 td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+#v-golf .g2b3 td b { font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { #v-golf .g2b3 td.muted { display: none; } }
+#v-golf .g2b3 b.g2warn { color: var(--warn); }

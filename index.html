@@ -3183,6 +3183,7 @@ $('#bMenu').onclick = () => {
    <div class="row"><button class="p grow" id="mDone">✓ 홀 마침·점수</button><button class="grow" id="mPrev">전 홀 기록</button></div>
    <div class="row" style="margin-top:6px"><button class="grow" id="mReset">이 홀 설정 초기화</button><button class="grow" id="mEnd">라운드 결과</button></div>
    ${SITE ? '<div class="row" style="margin-top:6px"><button class="grow" id="chC">골프장 바꾸기</button>' + (location.protocol.startsWith('http') ? `<button class="grow" id="mHome">${window.__LIC.home}홈(캐디·레슨)</button>` : '') + '</div>' : ''}
+   ${window.CHAT && CHAT.open ? '<div class="row" style="margin-top:6px"><button class="grow" id="mChat">AI 비서에게 묻기</button></div>' : ''}
    <div class="row" style="margin-top:6px"><button class="grow" id="vDiag">음성 점검</button><button class="grow" id="gDiag">위치(GPS) 점검</button></div>
    <div class="row" style="margin-top:8px"><label class="grow"><input type="checkbox" id="mAuto" ${ST.autoHole === false ? '' : 'checked'}> GPS로 다음 홀 자동 넘김(다음 홀 티에 가면 홀 정보·음성 안내)</label></div>
    <h3 style="margin-top:16px">오늘 날씨 <small class="note">${w.src ? 'Open-Meteo' : '없음'}</small></h3>
@@ -3206,6 +3207,7 @@ $('#bMenu').onclick = () => {
     document.querySelectorAll('#sheet [data-tr]').forEach((r) => r.onclick = () => traceSheet(+r.dataset.tr));
     if ($('#frule')) $('#frule').onchange = (e) => { ST.forest = e.target.value; save(); update(); };
     if ($('#phT')) $('#phT').onclick = () => { ST.photo = ST.photo === false; save(); close(); update(); };
+    if ($('#mChat')) $('#mChat').onclick = () => { close(); window.CHAT.open(); };
     if ($('#mHome')) $('#mHome').onclick = () => { save(); window.__goHome(); };
     if ($('#chC')) $('#chC').onclick = () => { close(); window.__loadPackUI(null, true); };
     $('#newR').onclick = () => { if (!confirm('새 라운드를 시작할까요? (지금 기록은 저장하기 전이면 사라집니다)')) return; localStorage.removeItem(KEY); localStorage.removeItem('sascaddie_curkey_' + C.id); location.reload(); };
@@ -3305,5 +3307,6 @@ update();
 window.__caddieTest = { showBubs, VO, traceSheet, tracePts, roundName, roundPayload, saveRound, setBall(b) { ball = b; update(); }, simPos(la, lo, ac) { pos = [la, lo]; acc = ac || 3; window.__lastPos = pos; autoHole(); update(); return ST.hole; }, st: () => ST, screenOf(lat, lon) { const H = HH(), q = E.enu(lat, lon, H.ref[0], H.ref[1]), r = $('#map').getBoundingClientRect(), s = T.toS(q[0], q[1]); return [r.left + s[0], r.top + s[1]]; }, TR, state() { return { fixMode: !!fixMode, pos, acc, pins: ST.pins, bias: TR && TR.bias() }; }, HH, goHole, slv: () => SLV, res: () => res, plan: () => ({ sel: PSEL, lie, auto: LAUTO, sl: LSL, ply: PLY }), setLie(k) { lie = k; update(); }, planSheet, adviceBubs };   // 시험용
 }
 </script>
+<script src="chat/local.js" data-app="golf"></script>
 </body>
 </html>

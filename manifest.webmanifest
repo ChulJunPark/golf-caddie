@@ -3,8 +3,8 @@
  "short_name": "골프 캐디",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#123c96",
- "theme_color": "#123c96",
+ "background_color": "#081226",
+ "theme_color": "#081226",
  "id": "./",
  "icons": [
   {
