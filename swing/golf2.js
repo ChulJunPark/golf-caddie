@@ -37,7 +37,7 @@ gRenderReport = function () {
   <div class="card" id="g2player"><div class="rowsb"><h3>🎥 스윙 비교 플레이어 <small class="muted">원본 영상 위에 나(흰 선)·이론 스윙(하늘색, 클럽 포함)·궤적</small></h3><div class="pills" id="g2vtabs"></div></div>
     <div class="g2stage"><video id="g2v" playsinline muted preload="auto"></video><canvas id="g2c"></canvas><div id="g2bub" class="g2bub hidden"></div></div>
     <div class="g2tl" id="g2tl"></div>
-    <div class="row g2ctl"><button id="g2play" class="primary">▶ 재생</button><button id="g2back" class="sm">◀ 한 장면</button><button id="g2fwd" class="sm">한 장면 ▶</button>
+    <div class="row g2ctl"><button id="g2play" class="primary">▶ 재생</button><button id="g2back" class="sm">◀ 한 장면</button><button id="g2fwd" class="sm">한 장면 ▶</button><button type="button" class="sm" data-askscene>이 장면 묻기</button>
       <label class="gfield inl"><b>속도</b><select id="g2spd"><option value="1">1배</option><option value="0.5">1/2</option><option value="0.25">1/4</option><option value="0.125">1/8</option></select></label>
       <span class="muted" id="g2info"></span></div>
     <div class="pills" style="margin-top:8px">

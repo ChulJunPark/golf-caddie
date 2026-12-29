@@ -2702,7 +2702,7 @@ const PACK = /*__PACK__*/null || window.__PACK;
 const HOME = PACK === window.__PACK && location.protocol.startsWith('http') && !/[?&](caddie|sim)\b/.test(location.search) && !window.__driveNew;
 addEventListener('pageshow', (e) => { if (e.persisted && HOME) location.reload(); });        // 뒤로 가기로 돌아오면 이어하기·최근 점수를 새로 읽는다
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) { // 새 버전으로 스스로 바꾸기는 홈에서만. 캐디(라운드) 화면은 건드리지 않는다
-  if (window.UPD) UPD.start({ ver: '58e94faf09', cache: 'sascaddie-', idle: () => HOME && !document.querySelector('.libui.on'), calm: () => true, ask: () => false, toast: (t) => { const m = document.getElementById('hMsg'); setTimeout(() => { if (m && !m.innerHTML) { m.textContent = t; setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 4000); } }, 1200); } }); else navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (window.UPD) UPD.start({ ver: 'aee144e5f1', cache: 'sascaddie-', idle: () => HOME && !document.querySelector('.libui.on'), calm: () => true, ask: () => false, toast: (t) => { const m = document.getElementById('hMsg'); setTimeout(() => { if (m && !m.innerHTML) { m.textContent = t; setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 4000); } }, 1200); } }); else navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 if (HOME) { window.__homeUI(); } else if (!PACK) { window.__loadPackUI(); } else {
 const E = window.CaddieEngine, D = window.CaddieDraw, $ = (s) => document.querySelector(s);

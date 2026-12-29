@@ -1,6 +1,6 @@
 // 오프라인 캐시(골프장에서 전파가 약해도 열리게)
-const V = 'sascaddie-58e94faf09';
-const APP = ['./', 'index.html', 'chat/chat.js', 'chat/chat.css', 'chat/local.js', 'chat/kb.json', 'ver.json', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/BarlowCondensed-Bold.woff2', 'fonts/BarlowCondensed-SemiBold.woff2'];
+const V = 'sascaddie-aee144e5f1';
+const APP = ['./', 'index.html', 'chat/chat.js', 'chat/chat.css', 'chat/local.js', 'chat/scene.js', 'chat/kb.json', 'ver.json', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/BarlowCondensed-Bold.woff2', 'fonts/BarlowCondensed-SemiBold.woff2'];
 const get = async (u) => { const r = await fetch(u + '?v=' + V, { cache: 'reload' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };   // ?v= : 깃허브 중간 저장소의 예전 파일을 피한다
 // 새 버전은 받아 두고 기다리다가, 화면(upd.js)이 홈에서 'go'를 보내거나 앱을 닫았다 열면 바뀐다. 라운드 중에는 바꾸지 않는다.
 self.addEventListener('install', (e) => e.waitUntil((async () => {
