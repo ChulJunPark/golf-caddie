@@ -6,7 +6,7 @@ let py = null, G = null, up = null; const PACK = new Map(), RD = new FileReaderS
 const sync = (load) => new Promise((ok, no) => py.FS.syncfs(load, (e) => e ? no(e) : ok()));
 
 /* 영상 저장·음성 도우미(enc.js)와는 공유 메모리로 주고받는다: 파이썬은 한 번 시작하면 끝날 때까지 기다릴 수 없기 때문 */
-let E = null; const SLOT = 3, CTL = 16; // ctl: 0~2 자리 상태(1=쓰는 중), 4 답 도착, 5 답 길이, 6 답 성공 여부, 7 답 부가값
+let SIG = '', LITE = false; let E = null; const SLOT = 3, CTL = 16; // ctl: 0~2 자리 상태(1=쓰는 중), 4 답 도착, 5 답 길이, 6 답 성공 여부, 7 답 부가값
 async function helper() {
   if (E) return; if (!self.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') throw new Error('영상을 만들려면 앱을 완전히 닫았다가 다시 열어 주세요(여러 코어 계산이 아직 켜지지 않았습니다).');
   const w = new Worker(at('./enc.js'), { type: 'module' }), size = 1920 * 1080 * 4, M = new SharedArrayBuffer(size * SLOT + 64), ctl = new Int32Array(M, 0, CTL), mem = new Uint8Array(M, 64, size * SLOT);
@@ -20,15 +20,16 @@ const HOST = {
   count: (p) => (PACK.get(p)?.idx.length || 1) - 1,
   frame: (p, i) => { const q = PACK.get(p); return new Uint8Array(RD.readAsArrayBuffer(q.jpg.slice(q.idx[i], q.idx[i + 1]))); },
   progress: (s, f) => say(s, f),
-  open: (W, H, fps) => { idle(); ask({ open: { W, H, fps } }); },
+  open: (W, H, fps) => { idle(); return new TextDecoder().decode(ask({ open: { W, H, fps, sig: SIG } })); }, // 답: 이미 저장된 장면 수
   put: (buf, n) => { const { ctl, mem, size, w } = E, i = E.i; while (Atomics.load(ctl, i)) Atomics.wait(ctl, i, 1, 1000); E.bad(); const b = buf.getBuffer('u8'); mem.set(b.data, i * size); b.release(); Atomics.store(ctl, i, 1); w.postMessage({ slot: i, n }); E.i = (i + 1) % SLOT; },
   close: (path, buf, sr) => { idle(); let pcm = null; if (buf) { const b = buf.getBuffer('f32'); pcm = b.data.slice(); b.release(); } const r = ask({ close: { path, pcm, sr } }); return +new TextDecoder().decode(r); },
+  ahead: (l, v) => E.w.postMessage({ ahead: JSON.parse(l), v, lite: LITE }), // 쓰는 차례대로 미리 만들어 두게 한다
   speak: (t, v) => { idle(); const r = ask({ speak: { t, v } }); return [r, Atomics.load(E.ctl, 7)]; },
 };
 const GLUE = `
 import numpy as np, phone_golf
 class H:
-    def __init__(s, js): s.j = js; s.count = js.count; s.progress = js.progress; s.enc_open = js.open
+    def __init__(s, js): s.j = js; s.count = js.count; s.progress = js.progress; s.enc_open = js.open; s.speak_ahead = js.ahead
     def frame(s, p, i): return s.j.frame(p, i).to_py()
     def enc_frame(s, a, n):
         p = _px(a.reshape(-1))
@@ -53,17 +54,19 @@ async function start() {
   py.FS.mkdirTree('/data'); py.FS.mount(py.FS.filesystems.IDBFS, {}, '/data'); await sync(true);
   py.runPython('import sys\nsys.path.insert(0, "/lib/golf")'); py.runPython(GLUE); G = py.globals.get('phone_golf'); const h = py.globals.get('H')(HOST); G.boot(h, c); await sync(false);
 }
-const READ = new Set(['options', 'profiles', 'sessions', 'get', 'history', 'thumb_text', 'rounds']);
+const READ = new Set(['options', 'profiles', 'sessions', 'get', 'history', 'thumb_text', 'rounds', 'people', 'list', 'pair']);
 async function run(q) {
   if (q.api) {
     if (q.packs) for (const p of q.packs) if (!PACK.has(p)) { const v = await DB.get('frm:' + p); if (v) PACK.set(p, v); }
-    if (['render'].includes(q.api.action)) await helper();
+    if (['render'].includes(q.api.action)) { SIG = q.film ? q.film + '-2' : ''; LITE = !!q.lite; await helper(); }
     const r = G.call(JSON.stringify(q.api)); if (!READ.has(q.api.action)) await sync(false); return JSON.parse(r);
   }
   if (q.video) { const p = G.put_video(q.video.name, JSON.stringify(q.video.info || {})); await sync(false); return p; }
   if (q.pose) { const o = q.pose, m = { n: o.n, W: o.W, H: o.H, fps: o.fps, src_fps: o.src_fps, hand: o.hand, model: o.model }; G.put_pose(q.sid, q.key, JSON.stringify(m), o.t, o.kp, new Float32Array(o.box), new Uint8Array(o.ok)); await sync(false); return 1; }
   if (q.pack) { PACK.set(q.pack.path, q.pack.v); return 1; }
   if (q.read) { const r = G.read(...q.read); if (!r) return null; const u = r.toJs(); r.destroy?.(); return u.slice(); }
+  if (q.export) { const r = G.export(q.export), [z, v] = r.toJs(); r.destroy(); return { zip: z.slice(), videos: JSON.parse(v) }; }
+  if (q.film_in) { const p = G.take_film(...q.film_in); await sync(false); return p; }
   if (q.refs) return JSON.parse(G.refs());
 }
 let chain = Promise.resolve();
